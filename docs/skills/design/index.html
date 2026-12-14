@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>管理后台</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-plus@2.11.4/dist/index.css" />
+  <style>
+    :root {
+      --el-color-primary: #009AD4;
+      --el-color-primary-light-2: #72b3dd;
+      --el-color-primary-light-3: #72b3dd;
+      --el-color-primary-light-5: #b4d3ea;
+      --el-color-primary-light-7: #d5e5f3;
+      --el-color-primary-light-8: #d5e5f3;
+      --el-color-primary-light-9: #f2f7fb;
+      --el-color-primary-dark-2: #006d96;
+      --el-color-primary-dark-5: #006d96;
+      --el-color-primary-dark-7: #005474;
+      --el-color-primary-dark-8: #00455f;
+      --el-color-primary-dark-9: #003143;
+      --el-color-success: #10ab65;
+      --el-color-warning: #ecbb49;
+      --el-color-danger: #eb644b;
+      --el-color-error: #eb644b;
+      --el-color-info: #5e6268;
+      --el-font-size-base: 16px;
+      --el-font-size-extra-large: 20px;
+      --el-font-size-small: 13px;
+      --el-font-size-extra-small: 12px;
+      --el-component-size: 32px;
+      --el-component-size-large: 40px;
+      --el-component-size-small: 24px;
+      --el-border-radius-base: 4px;
+      --el-text-color-primary: #303133;
+      --el-text-color-regular: #606266;
+      --el-text-color-secondary: #909399;
+      --el-text-color-placeholder: #a8abb2;
+      --el-border-color: #dcdfe6;
+      --el-bg-color: #ffffff;
+      --el-bg-color-page: #f2f3f5;
+      --el-fill-color-light: #f5f7fa;
+      --el-font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+      --table-header-bg-color: color-mix(in srgb, var(--el-color-primary) 6%, #f8f9fa);
+      --el-table-header-bg-color: var(--table-header-bg-color);
+      --el-table-header-text-color: var(--el-text-color-primary);
+      --tef-navbar-height: 68px;
+      --tef-tabs-height: 46px;
+      --tef-tabs-margin-bottom: 10px;
+      --sidebar-width: 16.5rem;
+    }
+
+    * { box-sizing: border-box; }
+    html, body, #app { height: 100%; margin: 0; }
+    body {
+      font-family: "Bosch Sans", "Bosch Sans CHS", system-ui;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--el-text-color-primary);
+      background: var(--el-bg-color-page);
+    }
+
+    .shell { height: 100%; }
+    .sidebar {
+      position: fixed;
+      z-index: 20;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-width);
+      height: 100%;
+      background: var(--el-bg-color);
+      box-shadow: 5px 0 12px 0 rgb(0 0 0 / 3%);
+      display: flex;
+      flex-direction: column;
+      transition: width 0.2s;
+    }
+    .sidebar.collapsed { width: 80px; }
+    .logo {
+      height: 104px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 4px;
+      background: var(--el-color-primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .logo h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--el-color-primary);
+      line-height: 32px;
+    }
+    .menu { list-style: none; margin: 0; padding: 0; }
+    .menu button {
+      width: 100%;
+      height: 50px;
+      line-height: 52px;
+      border: 0;
+      background: transparent;
+      color: var(--el-text-color-primary);
+      font: inherit;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 20px;
+      cursor: pointer;
+    }
+    .menu button:hover,
+    .menu button.active {
+      color: var(--el-color-primary);
+      background: var(--el-color-primary-light-9);
+    }
+    .sidebar.collapsed .menu span,
+    .sidebar.collapsed .logo h1 { display: none; }
+    .sidebar.collapsed .menu button,
+    .sidebar.collapsed .logo { justify-content: center; padding: 0; }
+
+    .mask {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 19;
+      background: #000;
+      opacity: 0.3;
+    }
+
+    .main {
+      margin-left: var(--sidebar-width);
+      min-height: 100%;
+      background: var(--el-bg-color-page);
+      transition: margin-left 0.2s;
+    }
+    .main.collapsed { margin-left: 80px; }
+    .fixed-header {
+      position: fixed;
+      z-index: 10;
+      top: 0;
+      right: 0;
+      width: calc(100% - var(--sidebar-width));
+      background: var(--el-bg-color);
+      transition: width 0.2s;
+    }
+    .main.collapsed .fixed-header { width: calc(100% - 80px); }
+    .navbar {
+      height: var(--tef-navbar-height);
+      margin: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-left, .nav-right { display: flex; align-items: center; min-width: 0; }
+    .nav-right { min-width: 70px; justify-content: flex-end; gap: 8px; color: var(--el-text-color-secondary); }
+    .fold {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      background: transparent;
+      color: var(--el-color-primary);
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .tags-view {
+      height: var(--tef-tabs-height);
+      margin: 0 24px var(--tef-tabs-margin-bottom);
+      display: flex;
+      align-items: center;
+      font-size: 16px;
+    }
+    .tag-nav {
+      width: 40px;
+      height: 34px;
+      flex-shrink: 0;
+      border: 0;
+      background: transparent;
+      color: var(--el-text-color-primary);
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .tags-scroll {
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      display: flex;
+      align-items: center;
+      scrollbar-width: none;
+    }
+    .tags-scroll::-webkit-scrollbar { display: none; }
+    .tag {
+      height: var(--tef-tabs-height);
+      line-height: var(--tef-tabs-height);
+      padding: 0 12px;
+      border: 0;
+      background: transparent;
+      color: var(--el-text-color-primary);
+      font: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .tag.active { box-shadow: inset 0 -2px 0 var(--el-color-primary); }
+    .tag.active .tag-title { font-weight: 700; color: var(--el-color-primary); }
+    .tag-close {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--el-color-primary);
+      cursor: pointer;
+    }
+    .tag-close:hover { color: var(--el-text-color-primary); background: var(--el-fill-color-light); }
+
+    .content-section { padding-top: calc(var(--tef-navbar-height) + var(--tef-tabs-height) + var(--tef-tabs-margin-bottom)); }
+    .page { margin: 0 24px 24px; }
+    .di-content {
+      background: var(--el-bg-color);
+      border-radius: 4px;
+      padding: 12px 20px 20px;
+    }
+    .card-head {
+      min-height: 32px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--el-border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-head h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 32px;
+      white-space: nowrap;
+    }
+    .head-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .block-gap { margin-top: 20px; }
+
+    .filter-form { margin-top: 20px; }
+    .filter-form .el-form-item { margin-bottom: 0; width: 100%; }
+    .filter-form .el-col { margin-bottom: 20px; display: flex; flex-direction: column; }
+    .filter-form .el-select,
+    .filter-form .el-cascader,
+    .filter-form .el-input-number,
+    .filter-form .el-date-editor { width: 100%; }
+    .el-form--label-top .el-form-item__label {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--el-text-color-secondary);
+    }
+    .filter-actions {
+      margin-top: auto;
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+    }
+    .fold-btn.el-button {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      color: var(--el-color-primary);
+    }
+
+    .demo-table { width: 100%; }
+    .demo-table .el-table__cell { height: 48px; }
+    .demo-table .el-table__body td.long-cell,
+    .demo-table .el-table__body td.tag-cell { height: auto; }
+    .ellipsis {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: block;
+    }
+    .clamp2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 22px;
+      max-height: 44px;
+      white-space: normal;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      max-height: 44px;
+      overflow: hidden;
+    }
+    .op { display: inline-flex; align-items: center; gap: 8px; }
+    .op .el-icon { color: var(--el-color-primary); cursor: pointer; font-size: 16px; }
+    .pager { margin-top: 24px; display: flex; justify-content: flex-end; }
+
+    .home-hero {
+      min-height: 320px;
+      padding: 80px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .home-hero h3 { margin: 24px 0 0; font-size: 20px; font-weight: 700; }
+    .home-hero p { margin: 8px 0 0; font-size: 13px; color: var(--el-text-color-secondary); }
+
+    .footer {
+      padding: 0 0 8px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--el-text-color-secondary);
+    }
+
+    .tef-dialog.el-dialog { padding: 0; border-radius: 4px; }
+    .tef-dialog .el-dialog__header {
+      padding: 12px 20px;
+      margin-right: 0;
+      box-shadow: 0 -1px 0 0 var(--el-border-color) inset;
+    }
+    .tef-dialog .el-dialog__title { font-weight: 700; color: var(--el-color-primary); }
+    .tef-dialog .el-dialog__headerbtn { top: 14px; right: 12px; width: 24px; height: 24px; }
+    .tef-dialog .el-dialog__body { padding: 20px; }
+    .tef-dialog .el-dialog__footer {
+      padding: 20px 0;
+      margin: 0 20px;
+      border-top: 1px solid var(--el-border-color);
+    }
+    .tef-dialog .onlyForm .el-form-item { margin-bottom: 20px; }
+    .tef-dialog .onlyForm .el-form-item:last-child { margin-bottom: 0; }
+
+    @media (max-width: 855px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .mask.show { display: block; }
+      .main, .main.collapsed { margin-left: 0; }
+      .fixed-header, .main.collapsed .fixed-header { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <script type="text/x-template" id="tpl">
+    <div class="shell">
+      <div class="mask" :class="{ show: mobile && sidebarOpen }" @click="sidebarOpen = false"></div>
+      <aside class="sidebar" :class="{ collapsed: collapsed && !mobile, 'mobile-open': mobile && sidebarOpen }">
+        <div class="logo">
+          <div class="logo-mark">M</div>
+          <h1>管理后台</h1>
+        </div>
+        <ul class="menu">
+          <li v-for="item in menus" :key="item.id">
+            <button type="button" :class="{ active: current === item.id }" @click="openPage(item.id)">
+              <el-icon :size="18"><component :is="item.icon" /></el-icon>
+              <span>{{ item.title }}</span>
+            </button>
+          </li>
+        </ul>
+      </aside>
+
+      <div class="main" :class="{ collapsed: collapsed && !mobile }">
+        <header class="fixed-header">
+          <div class="navbar">
+            <div class="nav-left">
+              <button class="fold" type="button" @click="toggleSidebar">
+                <el-icon :size="18"><expand v-if="collapsed || (mobile && !sidebarOpen)" /><fold v-else /></el-icon>
+              </button>
+              <el-breadcrumb v-if="width >= 856" class="ml-4" separator="/">
+                <el-breadcrumb-item>首页</el-breadcrumb-item>
+                <el-breadcrumb-item v-if="current !== 'home'">{{ currentTitle }}</el-breadcrumb-item>
+              </el-breadcrumb>
+            </div>
+            <div class="nav-right">管理员</div>
+          </div>
+          <div class="tags-view">
+            <button class="tag-nav" type="button" @click="scrollTags(-1)">‹</button>
+            <div ref="tagsScroll" class="tags-scroll">
+              <button v-for="tag in tags" :key="tag.id" type="button" class="tag" :class="{ active: current === tag.id }" @click="current = tag.id">
+                <span class="tag-title">{{ tag.title }}</span>
+                <span v-if="tag.id !== 'home'" class="tag-close" @click.stop="closeTag(tag.id)">×</span>
+              </button>
+            </div>
+            <button class="tag-nav" type="button" @click="scrollTags(1)">›</button>
+          </div>
+        </header>
+
+        <section class="content-section">
+          <div class="page">
+            <div class="di-content">
+              <div class="card-head">
+                <h2>{{ currentTitle }}</h2>
+                <div v-if="current === 'users'" class="head-actions">
+                  <el-button type="primary" @click="openUser()">
+                    <el-icon color="#fff"><plus /></el-icon>
+                    <span>新增</span>
+                  </el-button>
+                  <el-button type="primary" :disabled="exporting" :loading="exporting" @click="doExport">
+                    <el-icon v-if="!exporting" color="#fff"><download /></el-icon>
+                    <span>导出</span>
+                  </el-button>
+                  <el-dropdown trigger="click" @command="onMore">
+                    <el-button>更多</el-button>
+                    <template #dropdown>
+                      <el-dropdown-menu>
+                        <el-dropdown-item command="loading">模拟加载</el-dropdown-item>
+                        <el-dropdown-item command="empty">模拟空数据</el-dropdown-item>
+                        <el-dropdown-item command="error">模拟失败</el-dropdown-item>
+                        <el-dropdown-item command="exportFail">模拟导出失败</el-dropdown-item>
+                        <el-dropdown-item command="reset">恢复数据</el-dropdown-item>
+                      </el-dropdown-menu>
+                    </template>
+                  </el-dropdown>
+                </div>
+                <div v-else-if="current === 'roles' || current === 'perms'" class="head-actions">
+                  <el-button type="primary" @click="current === 'roles' ? openRole() : openPerm()">
+                    <el-icon color="#fff"><plus /></el-icon>
+                    <span>新增</span>
+                  </el-button>
+                </div>
+              </div>
+
+              <div v-if="current === 'home'" class="home-hero">
+                <el-icon :size="64" color="var(--el-color-primary)"><home-filled /></el-icon>
+                <h3>首页</h3>
+                <p>Welcome to TEF Template</p>
+              </div>
+
+              <template v-else-if="current === 'users'">
+                <el-form class="filter-form" label-position="top" :model="search" @submit.prevent>
+                  <el-row :gutter="24">
+                    <el-col v-for="field in shownFilters" :key="field.prop" :span="span">
+                      <el-form-item :label="field.label">
+                        <el-input v-if="field.type === 'input'" v-model="search[field.prop]" clearable :placeholder="'请输入 ' + field.label" />
+                        <el-select v-else-if="field.type === 'select'" v-model="search[field.prop]" clearable :placeholder="'请选择 ' + field.label">
+                          <el-option v-for="opt in field.options" :key="opt.value" :label="opt.label" :value="opt.value" />
+                        </el-select>
+                        <el-select v-else-if="field.type === 'multi'" v-model="search[field.prop]" multiple collapse-tags :max-collapse-tags="1" clearable :placeholder="'请选择 ' + field.label">
+                          <el-option v-for="opt in field.options" :key="opt.value" :label="opt.label" :value="opt.value" />
+                        </el-select>
+                        <el-date-picker v-else-if="field.type === 'date'" v-model="search[field.prop]" type="date" value-format="YYYY-MM-DD" :placeholder="'请选择 ' + field.label" />
+                        <el-input-number v-else-if="field.type === 'inputNumber'" v-model="search[field.prop]" :min="0" :precision="0" controls-position="right" :placeholder="'请输入 ' + field.label" />
+                        <el-cascader v-else-if="field.type === 'cascader'" v-model="search[field.prop]" :options="orgOptions" clearable :placeholder="'请选择 ' + field.label" />
+                        <el-tree-select v-else v-model="search[field.prop]" :data="deptTree" check-strictly clearable :placeholder="'请选择 ' + field.label" />
+                      </el-form-item>
+                    </el-col>
+                    <el-col class="action-col" :span="span" :push="actionPush">
+                      <div class="filter-actions">
+                        <el-button v-if="needFold" text class="fold-btn" @click="filterOpen = !filterOpen">
+                          <el-icon :size="16"><arrow-up v-if="filterOpen" /><arrow-down v-else /></el-icon>
+                        </el-button>
+                        <el-button type="primary" @click="runSearch">
+                          <el-icon color="#fff"><search /></el-icon>
+                          <span>查询</span>
+                        </el-button>
+                        <el-button @click="runClear">
+                          <el-icon><close /></el-icon>
+                          <span>清空</span>
+                        </el-button>
+                      </div>
+                    </el-col>
+                  </el-row>
+                </el-form>
+
+                <el-table
+                  v-loading="loading"
+                  class="demo-table block-gap"
+                  :data="pageRows"
+                  border
+                  fit
+                  show-header
+                  :max-height="tableMaxHeight"
+                  empty-text="暂无数据"
+                  @sort-change="onSort"
+                >
+                  <el-table-column prop="nt" label="NT 账号" width="160" fixed="left">
+                    <template #default="{ row }"><el-tooltip :content="row.nt" placement="top" effect="dark"><span class="ellipsis">{{ row.nt }}</span></el-tooltip></template>
+                  </el-table-column>
+                  <el-table-column prop="name" label="姓名" min-width="140" sortable="custom">
+                    <template #default="{ row }"><el-tooltip :content="row.name" placement="top" effect="dark"><span class="ellipsis">{{ row.name }}</span></el-tooltip></template>
+                  </el-table-column>
+                  <el-table-column prop="dept" label="部门" min-width="140">
+                    <template #default="{ row }"><span class="ellipsis">{{ row.dept }}</span></template>
+                  </el-table-column>
+                  <el-table-column prop="email" label="邮箱" min-width="220">
+                    <template #default="{ row }"><el-tooltip :content="row.email" placement="top" effect="dark"><span class="ellipsis">{{ row.email }}</span></el-tooltip></template>
+                  </el-table-column>
+                  <el-table-column prop="roles" label="角色" min-width="200" class-name="tag-cell">
+                    <template #default="{ row }">
+                      <div class="tags">
+                        <el-tag v-for="role in row.roles" :key="role" effect="light">{{ role }}</el-tag>
+                      </div>
+                    </template>
+                  </el-table-column>
+                  <el-table-column prop="remark" label="备注" min-width="280" class-name="long-cell">
+                    <template #default="{ row }"><el-tooltip :content="row.remark" placement="top" effect="dark"><span class="clamp2">{{ row.remark }}</span></el-tooltip></template>
+                  </el-table-column>
+                  <el-table-column prop="updated" label="更新时间" min-width="180" />
+                  <el-table-column label="操作" width="150" fixed="right">
+                    <template #default="{ row }">
+                      <el-space class="op" :size="8">
+                        <el-tooltip content="编辑" effect="dark" placement="top">
+                          <el-icon :size="16" @click="openUser(row)"><edit /></el-icon>
+                        </el-tooltip>
+                        <el-popconfirm title="删除确认" confirm-button-text="确定" cancel-button-text="取消" :width="250" @confirm="removeUser(row)">
+                          <template #reference>
+                            <span>
+                              <el-tooltip content="删除" effect="dark" placement="top">
+                                <el-icon :size="16"><delete /></el-icon>
+                              </el-tooltip>
+                            </span>
+                          </template>
+                        </el-popconfirm>
+                      </el-space>
+                    </template>
+                  </el-table-column>
+                </el-table>
+                <el-pagination
+                  class="pager"
+                  v-model:current-page="page.current"
+                  v-model:page-size="page.size"
+                  :total="viewTotal"
+                  :page-sizes="[10, 20, 50, 100]"
+                  :layout="width < 856 ? 'total, prev, pager, next' : 'total, sizes, prev, pager, next, jumper'"
+                  @current-change="flashLoading"
+                  @size-change="flashLoading"
+                />
+              </template>
+
+              <template v-else-if="current === 'roles'">
+                <el-table v-loading="loading" class="demo-table block-gap" :data="rolePage" border fit show-header :max-height="simpleMaxHeight" empty-text="暂无数据">
+                  <el-table-column prop="name" label="角色名称" min-width="200" fixed="left">
+                    <template #default="{ row }"><el-tooltip :content="row.name" placement="top" effect="dark"><span class="ellipsis">{{ row.name }}</span></el-tooltip></template>
+                  </el-table-column>
+                  <el-table-column prop="description" label="描述" min-width="280" class-name="long-cell">
+                    <template #default="{ row }"><el-tooltip :content="row.description" placement="top" effect="dark"><span class="clamp2">{{ row.description }}</span></el-tooltip></template>
+                  </el-table-column>
+                  <el-table-column prop="created" label="创建时间" min-width="200" />
+                  <el-table-column prop="updated" label="更新时间" min-width="200" />
+                  <el-table-column label="操作" width="150" fixed="right">
+                    <template #default="{ row }">
+                      <el-space class="op" :size="8">
+                        <el-tooltip content="编辑" effect="dark" placement="top"><el-icon :size="16" @click="openRole(row)"><edit /></el-icon></el-tooltip>
+                        <el-tooltip content="授权" effect="dark" placement="top"><el-icon :size="16" @click="openAuth(row)"><set-up /></el-icon></el-tooltip>
+                        <el-popconfirm title="删除确认" confirm-button-text="确定" cancel-button-text="取消" :width="250" @confirm="removeRole(row)">
+                          <template #reference>
+                            <span><el-tooltip content="删除" effect="dark" placement="top"><el-icon :size="16"><delete /></el-icon></el-tooltip></span>
+                          </template>
+                        </el-popconfirm>
+                      </el-space>
+                    </template>
+                  </el-table-column>
+                </el-table>
+                <el-pagination class="pager" v-model:current-page="rolePageState.current" v-model:page-size="rolePageState.size" :total="roles.length" :page-sizes="[10, 20, 50, 100]" :layout="width < 856 ? 'total, prev, pager, next' : 'total, sizes, prev, pager, next, jumper'" @current-change="flashLoading" @size-change="flashLoading" />
+              </template>
+
+              <template v-else-if="current === 'perms'">
+                <el-table v-loading="loading" class="demo-table block-gap" :data="perms" row-key="id" border fit show-header default-expand-all :tree-props="{ children: 'children' }" :max-height="treeMaxHeight" empty-text="暂无数据">
+                  <el-table-column prop="name" label="名称" min-width="230" fixed="left">
+                    <template #default="{ row }"><el-tooltip :content="row.name" placement="top" effect="dark"><span class="ellipsis">{{ row.name }}</span></el-tooltip></template>
+                  </el-table-column>
+                  <el-table-column prop="code" label="权限编码" min-width="210" />
+                  <el-table-column prop="type" label="类型" min-width="210" />
+                  <el-table-column prop="order" label="排序" min-width="110" sortable />
+                  <el-table-column label="操作" width="150" fixed="right">
+                    <template #default="{ row }">
+                      <el-space class="op" :size="8">
+                        <el-tooltip content="编辑" effect="dark" placement="top"><el-icon :size="16" @click="openPerm(row)"><edit /></el-icon></el-tooltip>
+                        <el-tooltip content="新增子项" effect="dark" placement="top"><el-icon :size="16" @click="openPerm(null, row)"><circle-plus /></el-icon></el-tooltip>
+                        <el-popconfirm title="删除确认" confirm-button-text="确定" cancel-button-text="取消" :width="250" @confirm="removePerm(row)">
+                          <template #reference>
+                            <span><el-tooltip content="删除" effect="dark" placement="top"><el-icon :size="16"><delete /></el-icon></el-tooltip></span>
+                          </template>
+                        </el-popconfirm>
+                      </el-space>
+                    </template>
+                  </el-table-column>
+                </el-table>
+              </template>
+            </div>
+          </div>
+          <footer class="footer">ME/MFD1-CN © Copyright {{ year }} 管理后台</footer>
+        </section>
+      </div>
+    </div>
+
+    <el-dialog v-model="dialog.open" class="tef-dialog" :title="dialog.title" :width="dialogWidth" top="15vh" destroy-on-close>
+      <el-form v-if="dialog.kind === 'user'" ref="formRef" class="onlyForm" :model="userForm" :rules="userRules" label-position="top">
+        <el-form-item label="NT 账号" prop="nt"><el-input v-model="userForm.nt" :disabled="dialog.mode === 'edit'" clearable placeholder="请输入 NT 账号" /></el-form-item>
+        <el-form-item label="姓名" prop="name"><el-input v-model="userForm.name" clearable placeholder="请输入 姓名" /></el-form-item>
+        <el-form-item label="邮箱" prop="email"><el-input v-model="userForm.email" clearable placeholder="请输入 邮箱" /></el-form-item>
+        <el-form-item label="部门" prop="dept"><el-input v-model="userForm.dept" clearable placeholder="请输入 部门" /></el-form-item>
+        <el-form-item label="角色" prop="roles">
+          <el-select v-model="userForm.roles" multiple placeholder="请选择 角色" style="width: 100%">
+            <el-option v-for="role in roles" :key="role.id" :label="role.name" :value="role.name" />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <el-form v-else-if="dialog.kind === 'role'" ref="formRef" class="onlyForm" :model="roleForm" :rules="roleRules" label-position="top">
+        <el-form-item label="角色名称" prop="name"><el-input v-model="roleForm.name" maxlength="32" show-word-limit clearable placeholder="请输入 角色名称" /></el-form-item>
+        <el-form-item label="描述" prop="description"><el-input v-model="roleForm.description" type="textarea" maxlength="50" show-word-limit placeholder="请输入 描述" /></el-form-item>
+      </el-form>
+      <el-form v-else-if="dialog.kind === 'perm'" ref="formRef" class="onlyForm" :model="permForm" :rules="permRules" label-position="top">
+        <el-form-item label="权限类型" prop="type">
+          <el-radio-group v-model="permForm.type" :disabled="dialog.mode === 'edit'">
+            <el-radio-button value="MENU">MENU</el-radio-button>
+            <el-radio-button value="BUTTON">BUTTON</el-radio-button>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="名称" prop="name"><el-input v-model="permForm.name" maxlength="100" show-word-limit placeholder="请输入 名称" /></el-form-item>
+        <el-form-item label="权限编码" prop="code"><el-input v-model="permForm.code" placeholder="请输入 权限编码" /></el-form-item>
+        <el-form-item label="排序" prop="order"><el-input-number v-model="permForm.order" :min="0" :precision="0" style="width: 100%" /></el-form-item>
+      </el-form>
+      <div v-else>
+        <el-tree ref="authTree" :data="perms" node-key="id" show-checkbox default-expand-all :props="{ label: 'name', children: 'children' }" />
+      </div>
+      <template #footer>
+        <el-button text bg @click="dialog.open = false">取消</el-button>
+        <el-button type="primary" bg :loading="saving" @click="submitDialog">确定</el-button>
+      </template>
+    </el-dialog>
+  </script>
+  <div id="app"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/element-plus@2.11.4/dist/index.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@element-plus/icons-vue@2.3.2/dist/index.iife.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/element-plus@2.11.4/dist/locale/zh-cn.min.js"></script>
+  <script>
+    const { createApp, ref, reactive, computed, onMounted, onBeforeUnmount } = Vue
+    const longRemark = '该账号用于跨部门审计与月度对账，备注需要在单元格内最多显示两行，其余内容通过 Tooltip 查看全文，避免把表格行高撑开。'
+
+    createApp({
+      template: document.getElementById('tpl').textContent,
+      setup() {
+        const width = ref(window.innerWidth)
+        const collapsed = ref(false)
+        const sidebarOpen = ref(false)
+        const mobile = computed(() => width.value < 856)
+        const current = ref('users')
+        const loading = ref(false)
+        const exporting = ref(false)
+        const saving = ref(false)
+        const filterOpen = ref(false)
+        const emptyMode = ref(false)
+        const year = new Date().getFullYear()
+        const tagsScroll = ref(null)
+        const formRef = ref()
+        const authTree = ref()
+        const sortOrder = ref(null)
+        const page = reactive({ current: 1, size: 10 })
+        const rolePageState = reactive({ current: 1, size: 10 })
+        let seq = 100
+
+        const menus = [
+          { id: 'home', title: '首页', icon: 'HomeFilled' },
+          { id: 'users', title: '用户管理', icon: 'User' },
+          { id: 'roles', title: '角色管理', icon: 'Avatar' },
+          { id: 'perms', title: '权限管理', icon: 'Key' }
+        ]
+        const tags = ref([{ id: 'home', title: '首页' }, { id: 'users', title: '用户管理' }])
+        const currentTitle = computed(() => menus.find((item) => item.id === current.value).title)
+
+        const deptOptions = [
+          { label: '平台研发', value: '平台研发' },
+          { label: '质量保障', value: '质量保障' },
+          { label: '企业应用', value: '企业应用' }
+        ]
+        const orgOptions = [
+          { value: '华东', label: '华东', children: [{ value: '上海', label: '上海', children: [{ value: '浦东', label: '浦东' }] }] },
+          { value: '华南', label: '华南', children: [{ value: '深圳', label: '深圳' }] }
+        ]
+        const deptTree = [
+          { value: '平台研发', label: '平台研发' },
+          { value: '质量保障', label: '质量保障', children: [{ value: '测试一组', label: '测试一组' }] }
+        ]
+        const roleOptions = [
+          { label: '管理员', value: '管理员' },
+          { label: '审计员', value: '审计员' },
+          { label: '开发', value: '开发' },
+          { label: '测试', value: '测试' },
+          { label: '访客', value: '访客' },
+          { label: '报表', value: '报表' },
+          { label: '发布', value: '发布' }
+        ]
+        const filters = [
+          { prop: 'nt', label: 'NT 账号', type: 'input' },
+          { prop: 'name', label: '姓名', type: 'input' },
+          { prop: 'dept', label: '部门', type: 'select', options: deptOptions },
+          { prop: 'role', label: '角色', type: 'multi', options: roleOptions },
+          { prop: 'status', label: '状态', type: 'select', options: [{ label: '在职', value: '在职' }, { label: '离职', value: '离职' }] },
+          { prop: 'date', label: '入职日期', type: 'date' },
+          { prop: 'order', label: '排序号', type: 'inputNumber' },
+          { prop: 'org', label: '组织', type: 'cascader' },
+          { prop: 'parent', label: '上级部门', type: 'treeSelect' }
+        ]
+        const search = reactive({ nt: undefined, name: undefined, dept: undefined, role: undefined, status: undefined, date: undefined, order: undefined, org: undefined, parent: undefined })
+        const applied = reactive({ nt: undefined, name: undefined, dept: undefined, role: undefined, status: undefined, date: undefined, order: undefined, org: undefined, parent: undefined })
+
+        const span = computed(() => {
+          const w = width.value
+          if (w < 856) return 24
+          if (w < 1261) return 8
+          if (w < 1600) return 6
+          return 4
+        })
+        const rowCount = computed(() => ({ 4: 5, 6: 3, 8: 2, 12: 1, 24: 1 })[span.value])
+        const needFold = computed(() => filters.length > rowCount.value)
+        const shownFilters = computed(() => filterOpen.value || !needFold.value ? filters : filters.slice(0, rowCount.value))
+        const actionPush = computed(() => {
+          const size = span.value
+          const used = shownFilters.value.length * size
+          const mod = used % 24
+          if (mod === 0) return size === 24 ? 0 : 24 - size
+          const push = 24 - mod - size
+          return push > 0 ? push : 0
+        })
+
+        const users = ref([
+          { id: 1, nt: 'cio2szh', name: '张敏', dept: '平台研发', email: 'zhang.min@example.com', roles: ['管理员', '审计员'], remark: longRemark, updated: '2026-12-01 09:12', status: '在职', date: '2024-03-01', order: 1, org: ['华东', '上海', '浦东'], parent: '平台研发' },
+          { id: 2, nt: 'li.wei', name: '李伟', dept: '质量保障', email: 'li.wei@example.com', roles: ['测试'], remark: '负责回归清单。', updated: '2026-11-20 14:03', status: '在职', date: '2023-08-12', order: 2, org: ['华南', '深圳'], parent: '测试一组' },
+          { id: 3, nt: 'wang.fang.with.a.very.long.account', name: '王芳的姓名在列表中需要单行省略并且通过 Tooltip 查看完整内容', dept: '企业应用', email: 'wang.fang.long.mailbox.name@example.com', roles: ['访客', '报表', '审计员'], remark: '短备注', updated: '2026-10-02 11:40', status: '离职', date: '2022-01-09', order: 3, org: ['华东', '上海', '浦东'], parent: '平台研发' },
+          { id: 4, nt: 'zhao.qiang', name: '赵强', dept: '平台研发', email: 'zhao.qiang@example.com', roles: ['开发'], remark: longRemark, updated: '2026-09-18 16:22', status: '在职', date: '2025-01-15', order: 4, org: ['华南', '深圳'], parent: '平台研发' },
+          { id: 5, nt: 'chen.lu', name: '陈璐', dept: '质量保障', email: 'chen.lu@example.com', roles: ['测试'], remark: '接口联调。', updated: '2026-08-08 10:00', status: '在职', date: '2024-11-02', order: 5, org: ['华东', '上海', '浦东'], parent: '质量保障' },
+          { id: 6, nt: 'sun.hao', name: '孙浩', dept: '企业应用', email: 'sun.hao@example.com', roles: ['开发', '发布'], remark: longRemark, updated: '2026-07-21 08:16', status: '在职', date: '2021-06-30', order: 6, org: ['华南', '深圳'], parent: '平台研发' },
+          { id: 7, nt: 'zhou.ning', name: '周宁', dept: '平台研发', email: 'zhou.ning@example.com', roles: ['管理员'], remark: '值班账号。', updated: '2026-06-11 19:45', status: '在职', date: '2020-02-17', order: 7, org: ['华东', '上海', '浦东'], parent: '平台研发' },
+          { id: 8, nt: 'wu.jing', name: '吴静', dept: '质量保障', email: 'wu.jing@example.com', roles: ['审计员'], remark: longRemark, updated: '2026-05-09 13:13', status: '离职', date: '2019-09-01', order: 8, org: ['华南', '深圳'], parent: '测试一组' },
+          { id: 9, nt: 'zheng.kai', name: '郑凯', dept: '企业应用', email: 'zheng.kai@example.com', roles: ['开发'], remark: '移动端适配。', updated: '2026-04-04 09:09', status: '在职', date: '2024-04-04', order: 9, org: ['华东', '上海', '浦东'], parent: '企业应用' },
+          { id: 10, nt: 'feng.lin', name: '冯琳', dept: '平台研发', email: 'feng.lin@example.com', roles: ['访客'], remark: longRemark, updated: '2026-03-03 12:30', status: '在职', date: '2023-03-03', order: 10, org: ['华南', '深圳'], parent: '平台研发' },
+          { id: 11, nt: 'he.tao', name: '何涛', dept: '质量保障', email: 'he.tao@example.com', roles: ['测试', '审计员'], remark: '性能基线。', updated: '2026-02-14 15:18', status: '在职', date: '2022-12-12', order: 11, org: ['华东', '上海', '浦东'], parent: '质量保障' },
+          { id: 12, nt: 'xu.yan', name: '徐燕', dept: '企业应用', email: 'xu.yan@example.com', roles: ['报表'], remark: longRemark, updated: '2026-01-28 17:56', status: '在职', date: '2025-07-19', order: 12, org: ['华南', '深圳'], parent: '企业应用' }
+        ])
+        const roles = ref([
+          { id: 1, name: '管理员', description: '拥有用户、角色和权限的维护能力。描述超长时最多两行，全文放在 Tooltip。', created: '2024-01-08 09:00', updated: '2026-11-01 09:00' },
+          { id: 2, name: '审计员', description: '只读查看操作记录。', created: '2024-02-02 09:00', updated: '2026-10-01 09:00' },
+          { id: 3, name: '开发', description: '维护业务配置，不能删除权限节点。', created: '2024-03-03 09:00', updated: '2026-09-01 09:00' },
+          { id: 4, name: '测试', description: '执行回归并导出结果。', created: '2024-04-04 09:00', updated: '2026-08-01 09:00' }
+        ])
+        const perms = ref([
+          { id: 1, name: '系统管理菜单名称很长时单行省略', code: 'sys', type: 'MENU', order: 1, children: [
+            { id: 11, name: '用户管理', code: 'sys:user', type: 'MENU', order: 1, children: [
+              { id: 111, name: '新增用户', code: 'sys:user:add', type: 'BUTTON', order: 1, children: [] }
+            ]},
+            { id: 12, name: '角色管理', code: 'sys:role', type: 'MENU', order: 2, children: [] }
+          ]},
+          { id: 2, name: '配置中心', code: 'config', type: 'MENU', order: 2, children: [
+            { id: 21, name: '字典管理', code: 'config:dict', type: 'MENU', order: 1, children: [] }
+          ]}
+        ])
+
+        const filtered = computed(() => {
+          const rows = users.value.filter((row) => {
+            if (applied.nt && !row.nt.toLowerCase().includes(applied.nt.toLowerCase())) return false
+            if (applied.name && !row.name.includes(applied.name)) return false
+            if (applied.dept && row.dept !== applied.dept) return false
+            if (Array.isArray(applied.role) && applied.role.length && !applied.role.some((role) => row.roles.includes(role))) return false
+            if (applied.status && row.status !== applied.status) return false
+            if (applied.date && row.date !== applied.date) return false
+            if (applied.order !== undefined && applied.order !== null && row.order !== applied.order) return false
+            if (Array.isArray(applied.org) && applied.org.length && applied.org.join('/') !== (row.org || []).join('/')) return false
+            if (applied.parent && row.parent !== applied.parent) return false
+            return true
+          })
+          if (sortOrder.value) {
+            rows.sort((a, b) => sortOrder.value === 'ascending' ? a.name.localeCompare(b.name, 'zh') : b.name.localeCompare(a.name, 'zh'))
+          }
+          return rows
+        })
+        const viewTotal = computed(() => emptyMode.value ? 0 : filtered.value.length)
+        const pageRows = computed(() => {
+          if (emptyMode.value) return []
+          const start = (page.current - 1) * page.size
+          return filtered.value.slice(start, start + page.size)
+        })
+        const rolePage = computed(() => {
+          const start = (rolePageState.current - 1) * rolePageState.size
+          return roles.value.slice(start, start + rolePageState.size)
+        })
+        const tableMaxHeight = 'calc(100vh - 20.625rem)'
+        const simpleMaxHeight = 'calc(100vh - 18.875rem)'
+        const treeMaxHeight = 'calc(100vh - 12.625rem)'
+        const dialogWidth = computed(() => width.value < 856 ? '90%' : '32.5rem')
+
+        const dialog = reactive({ open: false, kind: 'user', mode: 'add', title: '', id: null, parentId: null })
+        const userForm = reactive({ nt: '', name: '', email: '', dept: '', roles: [] })
+        const roleForm = reactive({ name: '', description: '' })
+        const permForm = reactive({ type: 'MENU', name: '', code: '', order: 0 })
+        const emailPattern = /^(\w-*\.*)+@(\w-?)+(\.\w{2,})+$/
+        const userRules = {
+          nt: [{ required: true, message: '请输入 NT 账号', trigger: 'blur' }],
+          name: [{ required: true, message: '请输入 姓名', trigger: 'blur' }],
+          email: [{ required: true, message: '请输入 邮箱', trigger: 'blur' }, { pattern: emailPattern, message: '邮箱格式不正确', trigger: 'blur' }],
+          roles: [{ required: true, message: '请选择 角色', trigger: 'change' }]
+        }
+        const roleRules = { name: [{ required: true, message: '请输入 角色名称', trigger: 'blur' }] }
+        const permRules = { name: [{ required: true, message: '请输入 名称', trigger: 'blur' }], code: [{ required: true, message: '请输入 权限编码', trigger: 'blur' }] }
+
+        function onResize() { width.value = window.innerWidth }
+        onMounted(() => window.addEventListener('resize', onResize))
+        onBeforeUnmount(() => window.removeEventListener('resize', onResize))
+
+        function toggleSidebar() {
+          if (mobile.value) sidebarOpen.value = !sidebarOpen.value
+          else collapsed.value = !collapsed.value
+        }
+        function openPage(id) {
+          current.value = id
+          if (!tags.value.some((tag) => tag.id === id)) tags.value.push({ id, title: menus.find((item) => item.id === id).title })
+          if (mobile.value) sidebarOpen.value = false
+        }
+        function closeTag(id) {
+          const index = tags.value.findIndex((tag) => tag.id === id)
+          tags.value.splice(index, 1)
+          if (current.value === id) current.value = tags.value[Math.max(0, index - 1)].id
+        }
+        function scrollTags(direction) {
+          const el = tagsScroll.value
+          if (el) el.scrollBy({ left: direction * 120, behavior: 'smooth' })
+        }
+        function flashLoading() {
+          loading.value = true
+          window.setTimeout(() => { loading.value = false }, 600)
+        }
+        function copyApplied() {
+          Object.keys(search).forEach((key) => { applied[key] = Array.isArray(search[key]) ? search[key].slice() : search[key] })
+        }
+        function runSearch() {
+          emptyMode.value = false
+          copyApplied()
+          page.current = 1
+          flashLoading()
+        }
+        function runClear() {
+          Object.keys(search).forEach((key) => { search[key] = undefined })
+          runSearch()
+        }
+        function onSort({ prop, order }) {
+          sortOrder.value = prop === 'name' ? order : null
+        }
+        function onMore(command) {
+          if (command === 'loading') flashLoading()
+          if (command === 'empty') { emptyMode.value = true; page.current = 1 }
+          if (command === 'error') ElementPlus.ElMessage.error('请求失败，请稍后重试')
+          if (command === 'exportFail') {
+            exporting.value = true
+            window.setTimeout(() => {
+              exporting.value = false
+              ElementPlus.ElMessage.error('导出文件失败')
+            }, 600)
+          }
+          if (command === 'reset') { emptyMode.value = false; ElementPlus.ElMessage.success('已恢复数据') }
+        }
+        function doExport() {
+          exporting.value = true
+          window.setTimeout(() => {
+            exporting.value = false
+            ElementPlus.ElMessage.success('导出成功')
+          }, 800)
+        }
+        function stamp() {
+          const now = new Date()
+          const p = (n) => String(n).padStart(2, '0')
+          return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}`
+        }
+        function openUser(row) {
+          dialog.kind = 'user'
+          dialog.mode = row ? 'edit' : 'add'
+          dialog.title = row ? '编辑' : '新增'
+          dialog.id = row ? row.id : null
+          Object.assign(userForm, row ? { nt: row.nt, name: row.name, email: row.email, dept: row.dept, roles: row.roles.slice() } : { nt: '', name: '', email: '', dept: '', roles: [] })
+          dialog.open = true
+        }
+        function openRole(row) {
+          dialog.kind = 'role'
+          dialog.mode = row ? 'edit' : 'add'
+          dialog.title = row ? '编辑' : '新增'
+          dialog.id = row ? row.id : null
+          Object.assign(roleForm, row ? { name: row.name, description: row.description } : { name: '', description: '' })
+          dialog.open = true
+        }
+        function openAuth(row) {
+          dialog.kind = 'auth'
+          dialog.title = '授权'
+          dialog.id = row.id
+          dialog.open = true
+        }
+        function openPerm(row, parent) {
+          dialog.kind = 'perm'
+          dialog.mode = row ? 'edit' : 'add'
+          dialog.title = row ? '编辑' : '新增'
+          dialog.id = row ? row.id : null
+          dialog.parentId = parent ? parent.id : null
+          Object.assign(permForm, row ? { type: row.type, name: row.name, code: row.code, order: row.order } : { type: 'MENU', name: '', code: '', order: 1 })
+          dialog.open = true
+        }
+        function findPerm(list, id) {
+          for (const item of list) {
+            if (item.id === id) return item
+            const child = findPerm(item.children || [], id)
+            if (child) return child
+          }
+          return null
+        }
+        function submitDialog() {
+          if (dialog.kind === 'auth') {
+            saving.value = true
+            window.setTimeout(() => {
+              saving.value = false
+              dialog.open = false
+              ElementPlus.ElMessage.success('授权成功')
+            }, 500)
+            return
+          }
+          formRef.value.validate((valid) => {
+            if (!valid) return
+            saving.value = true
+            window.setTimeout(() => {
+              saving.value = false
+              if (dialog.kind === 'user') saveUser()
+              if (dialog.kind === 'role') saveRole()
+              if (dialog.kind === 'perm') savePerm()
+              dialog.open = false
+            }, 500)
+          })
+        }
+        function saveUser() {
+          if (dialog.mode === 'add') {
+            users.value.unshift({ id: ++seq, ...userForm, roles: userForm.roles.slice(), remark: '', updated: stamp(), status: '在职', date: '', order: users.value.length + 1, org: [], parent: userForm.dept })
+            page.current = 1
+            ElementPlus.ElMessage.success('新增成功')
+          } else {
+            const row = users.value.find((item) => item.id === dialog.id)
+            Object.assign(row, { name: userForm.name, email: userForm.email, dept: userForm.dept, roles: userForm.roles.slice(), updated: stamp() })
+            ElementPlus.ElMessage.success('更新成功')
+          }
+        }
+        function saveRole() {
+          if (dialog.mode === 'add') {
+            roles.value.unshift({ id: ++seq, name: roleForm.name, description: roleForm.description, created: stamp(), updated: stamp() })
+            rolePageState.current = 1
+            ElementPlus.ElMessage.success('新增成功')
+          } else {
+            const row = roles.value.find((item) => item.id === dialog.id)
+            Object.assign(row, { name: roleForm.name, description: roleForm.description, updated: stamp() })
+            ElementPlus.ElMessage.success('更新成功')
+          }
+        }
+        function savePerm() {
+          if (dialog.mode === 'edit') {
+            const row = findPerm(perms.value, dialog.id)
+            Object.assign(row, { type: permForm.type, name: permForm.name, code: permForm.code, order: permForm.order })
+            ElementPlus.ElMessage.success('更新成功')
+            return
+          }
+          const node = { id: ++seq, name: permForm.name, code: permForm.code, type: permForm.type, order: permForm.order, children: [] }
+          if (dialog.parentId) findPerm(perms.value, dialog.parentId).children.push(node)
+          else perms.value.push(node)
+          ElementPlus.ElMessage.success('新增成功')
+        }
+        function removeUser(row) {
+          users.value = users.value.filter((item) => item.id !== row.id)
+          ElementPlus.ElMessage.success('删除成功')
+        }
+        function removeRole(row) {
+          roles.value = roles.value.filter((item) => item.id !== row.id)
+          ElementPlus.ElMessage.success('删除成功')
+        }
+        function removePerm(row) {
+          const drop = (list) => list.filter((item) => item.id !== row.id).map((item) => ({ ...item, children: drop(item.children || []) }))
+          perms.value = drop(perms.value)
+          ElementPlus.ElMessage.success('删除成功')
+        }
+
+        return {
+          width, collapsed, sidebarOpen, mobile, current, loading, exporting, saving, filterOpen, year, tagsScroll, formRef, authTree,
+          menus, tags, currentTitle, filters, search, shownFilters, needFold, span, actionPush, page, rolePageState, pageRows, viewTotal, roles, rolePage, perms,
+          tableMaxHeight, simpleMaxHeight, treeMaxHeight, dialog, dialogWidth, userForm, roleForm, permForm, userRules, roleRules, permRules, orgOptions, deptTree,
+          toggleSidebar, openPage, closeTag, scrollTags, runSearch, runClear, onSort, onMore, doExport, openUser, openRole, openAuth, openPerm, submitDialog, removeUser, removeRole, removePerm
+        }
+      }
+    })
+      .use(ElementPlus, window.ElementPlusLocaleZhCn ? { locale: window.ElementPlusLocaleZhCn } : {})
+      .use({
+        install(app) {
+          const icons = window.ElementPlusIconsVue
+          if (!icons) return
+          Object.entries(icons).forEach(([key, component]) => app.component(key, component))
+        }
+      })
+      .mount('#app')
+  </script>
+</body>
+</html>

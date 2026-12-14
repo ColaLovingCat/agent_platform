@@ -1,0 +1,112 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CIMP · Workspace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#142e47;font:14px "Segoe UI",Arial,sans-serif}body:before{content:"";display:block;height:5px;background:linear-gradient(100deg,#b11252,#e6293d 15%,#702996 30%,#0066ac 52%,#009ba4 79%,#76ba30)}
+header,button,h2,section,summary{display:flex;align-items:center;gap:12px}header{background:white;border-bottom:1px solid #dfe6ed;padding:14px 3%;height:72px}strong{font-size:23px;letter-spacing:1px}header span{color:#60748a;border-left:1px solid #ddd;padding-left:17px}input{margin-left:auto;width:min(34vw,370px);padding:11px 15px;border:1px solid #cfdae3;border-radius:6px;background:#f7f9fc;font:inherit}b{background:#dcebf6;padding:10px;border-radius:50%;color:#005487}svg{width:21px;height:21px;flex:none}header svg{background:#0067a8;color:white;width:35px;height:35px;padding:5px;border-radius:7px}
+main{display:grid;grid-template-columns:246px 1fr;min-height:calc(100vh - 77px)}nav{background:#102e48;color:#e5f0fa;padding:25px 13px}button,summary{cursor:pointer;background:none;border:0;color:inherit;font:inherit;text-align:left;width:100%;padding:11px 10px;border-radius:5px}button:hover,summary:hover,.on{background:#ffffff18;color:white}.on{background:#076ca6}small{display:block;color:#9ebbd0;font-size:11px;font-weight:650;letter-spacing:1.55px;margin:31px 10px 12px}nav button{font-size:13px;min-height:44px;gap:9px}em{margin-left:auto;font:19px Arial;color:#91a9bc}hr{border:none;border-top:1px solid #ffffff30;margin:25px 8px}article{padding:30px 3.6%}h1{font-size:29px;letter-spacing:-.7px;margin:0 0 23px}#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}aside,details{border:1px solid #dbe4ed;background:white;border-radius:10px;box-shadow:0 3px 6px #16375505;padding:6px 16px 13px}h2{font-size:17px;margin:0;padding:16px 0;border-bottom:1px solid #e6ecf2;margin-bottom:6px}h2 svg{color:var(--c);background:color-mix(in srgb,var(--c) 10%,white);padding:9px;width:40px;height:40px;border-radius:9px}article button{padding:8px 4px;line-height:1.4;color:#42596e}article button:hover,summary:hover{background:#edf6ff;color:#0066a3}article button:hover em{color:#0073ba}section{margin-bottom:20px;flex-wrap:wrap;color:#668096}section button{width:auto;padding:0;color:#0069a6}summary{font-size:17px;font-weight:600}details{margin:12px 0;padding:8px 15px}details button{padding-left:42px}p{color:#5d7186;line-height:1.6}#grid.single{grid-template-columns:1fr}#grid.single aside{max-width:820px}summary:after{content:'+';margin-left:auto}details[open] summary:after{content:'−'}
+@media(max-width:1150px){#grid{grid-template-columns:repeat(2,1fr)}main{grid-template-columns:220px 1fr}}
+@media(max-width:800px){header span{display:none}main{display:block}nav{display:flex;overflow:auto;padding:7px}nav button{white-space:nowrap;width:auto}small,hr,nav em{display:none}input{width:45vw}article{padding:20px 4%}}
+@media(max-width:600px){#grid{grid-template-columns:1fr}}
+
+nav{height:calc(100vh - 77px);overflow:auto;position:sticky;top:0}nav details{background:none;border:none;box-shadow:none;padding:0;margin:0;color:inherit}nav summary{font:13px "Segoe UI",sans-serif;gap:9px;padding:12px 9px}nav summary:after{content:'›';font-size:18px}nav details[open] summary:after{content:'⌄'}nav details button{width:calc(100% - 23px);margin-left:23px;padding:9px 14px;min-height:36px;border-left:1px solid #42627d;border-radius:0;white-space:normal}nav details button.on{border-left:3px solid #57d8ef}article,main>*{min-width:0}#grid.single{grid-template-columns:minmax(0,1fr)}
+.tabs,.scroll{overflow:auto}.tabs{display:flex;border-bottom:1px solid #d5e0eb;gap:18px}.tabs button,.primary{width:auto;padding:13px 10px;white-space:nowrap;border-radius:0;font-weight:600}.tabs .active{color:#006ba8;border-bottom:3px solid}#grid aside.work{max-width:none;padding:12px 24px 24px}.work h2{border:0}.work section{justify-content:space-between;margin:10px 0}.primary,.primary:hover{color:white;background:#0068a9;border-radius:5px;padding:10px 18px}.primary:hover{background:#005184}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}td,th{padding:15px 12px;border-bottom:1px solid #e4ebf1}th{background:#f0f5f9;font-size:13px;color:#496379}td input{width:74px;padding:6px}select{font:inherit;padding:7px;border:1px solid #ccdbe4;border-radius:4px}.badge{color:#007067;background:#e3f5ef;padding:5px 10px;border-radius:4px;font-size:12px}.warn{color:#ad5200;font-weight:bold}
+@media(max-width:800px){nav{display:block;height:auto;position:static;max-height:42vh}nav>button,nav details button{width:100%}nav details button{width:calc(100% - 23px)}nav summary{padding:6px 10px}nav>small{display:block;margin:10px}nav:not(.show) details,nav:not(.show) small{display:none}nav>button:first-child{display:flex}#grid aside.work{padding:10px}.tabs{gap:4px}}
+@media(min-width:801px){#toggle{display:none}}
+
+#langBtn{width:auto;white-space:nowrap;color:#005c99;border:1px solid #bdd1e0;font-weight:600}#langBtn:hover{background:#edf6ff}header input{min-width:0}nav .switch{color:#bfdeef;border:1px solid #47637c;margin:0 0 20px}nav h3{margin:18px 9px;font-size:19px}nav .create{background:#007eb9;justify-content:center;margin:15px 0}nav .create:hover{background:#0092cb}.work button:not(.primary){color:#0065a3;width:auto}.work input[type=text]{margin:0;width:min(320px,100%)}.work label{display:grid;gap:8px;margin:18px 0}.work td button{padding:0}.work td,.work th{font-size:13px}.work h2{flex-wrap:wrap}
+@media(max-width:800px){nav:not(.show)>:not(#toggle){display:none}nav.show button{width:100%}header{gap:7px}header b{display:none}header strong{font-size:17px}header input{flex:1}}
+</style>
+<header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 7L12 2 22 7 12 12Z M2 12L12 17 22 12 M2 17L12 22 22 17"/></svg><strong>CIMP</strong><span>Connected Intelligent Manufacturing Platform</span><input id=q type=search placeholder="Search modules and tasks" aria-label="Search modules and tasks"><button id="langBtn" onclick="switchLang()">中文</button><b>JQ</b></header>
+<main><nav id=menu></nav><article><section id=crumb></section><h1 id=titleText></h1><div id=grid></div></article></main>
+<script>
+const data=[
+['Quotation & Cost','Quotation Template','Quotation Content Management','Approval & Version Management','Cost Deviation Management'],
+['Customer Order','Order Intake','Order Confirmation','Order Change','Order Status'],
+['Production Planning','Create Production Order','Process Flow','Production Readiness (Materials / Tooling)','Production Plan'],
+['Material Management','Material Survey','Material Purchasing','Stock Management'],
+['Production Execution','Production Status','EWAK Performance & OPL','Finished & Semi-Finished Goods Storage','Reflash','Rework','Backflush'],
+['Shipping & Delivery','Delivery Gate','Shipping Plan','Logistics Tracking','Freight Management'],
+['Master Data','PN / Profit Center','Project / Product / PJM','Process'],
+['User Access Management','Role Management','Authority Management']]
+const sub={'Material Survey':['BOM Lookup','BOM Maintain','Process','Stock & Shortage Overview'],'Stock Management':['Goods Receipt Registration','Receipt History','Stock Inquiry','Stock In / Out']}
+const paths=['M5 2H15L20 7V22H5Z M14 2V8H20 M9 12H16 M9 16H14','M5 5H19V22H5Z M9 3H15V7H9Z M8 14L11 17 16 11','M3 5H21V21H3Z M7 2V7 M17 2V7 M3 10H21 M7 14H12 M12 17H17','M2 7L12 2 22 7V17L12 22 2 17Z M2 7L12 12 22 7 M12 12V22 M7 5L17 10','M2 21V10L9 6V11L16 7V11H22V21Z M17 10V3H20L21 10 M6 16H8 M12 16H14 M18 16H19','M2 17V5H15V17H8 M15 9H19L22 13V17H21 M8 18A2 2 0 1 1 4 18A2 2 0 1 1 8 18 M21 18A2 2 0 1 1 17 18A2 2 0 1 1 21 18','M3 6C3 1 21 1 21 6S3 11 3 6V18C3 23 21 23 21 18V6 M3 12C3 17 21 17 21 12','M12 2L21 6V11Q21 18 12 22Q3 18 3 11V6Z M8 12L11 15 16 9','M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z']
+const icon=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'
+const btn=(a,t,cl='')=>'<button class="'+cl+'" onclick="go(\''+a+'\')">'+t+'</button>'
+function go(a){expanded=false;menu.classList.remove('show');q.value='';location.hash=a;render()}
+function paint(){
+let [i,j,k]=(location.hash.slice(1)||'home').split('-').map(Number),d=data[i],s=q.value.trim().toLowerCase(),home=!d||!!s
+const prev=menu.scrollTop
+menu.innerHTML='<button id="toggle" onclick="menu.classList.toggle(\'show\')">☰ &nbsp; Navigation</button>'+btn('',icon(8)+'Home',home&&!s?'on':'')+data.map((v,n)=>(n===0?'<small>BUSINESS MODULES</small>':n===6?'<hr><small>ADMINISTRATION</small>':'')+'<details name="modules" '+(n===i?'open':'')+'><summary>'+icon(n)+v[0]+'</summary>'+v.slice(1).map((t,m)=>btn(n+'-'+(m+1),t,n===i&&m+1===j?'on':'')).join('')+'</details>').join('')
+if(i===3&&j===1&&!s){
+let toggle=menu.firstElementChild.outerHTML
+let swap='<button class="switch" onclick="expanded=!expanded;render()">'+icon(8)+(expanded?'Back to Material Survey':'All modules')+'<em>⇄</em></button>'
+menu.innerHTML=toggle+swap+(expanded?menu.innerHTML.slice(toggle.length):'<h3>Material Survey</h3>'+btn('3-1-8','＋ Create Request','create')+'<small>REQUESTS</small>'+views.map((t,n)=>btn('3-1-'+(n+4),t,(Number.isNaN(k)?4:k)===n+4?'on':'')).join(''))
+}
+menu.scrollTop=prev
+menu.querySelector('details button.on')?.scrollIntoView({block:'nearest'})
+let label=home?'':d[j],tasks=sub[label],leaf=i===3&&j===1?null:tasks?.[k]
+crumb.innerHTML=home?'':btn('','Home')+' / '+(i<6?'Operations':'Administration')+(label?' / '+btn(i,d[0]):'')+(leaf?' / '+btn(i+'-'+j,label):'')
+titleText.textContent=s?'Search results':home?'Business modules':leaf||label||d[0]
+grid.className=home&&!s?'':'single'
+const row=(a,t)=>btn(a,t+'<em>›</em>')
+if(i===3&&j===1&&!s){workspace(Number.isNaN(k)?4:k);return}
+if(label){grid.innerHTML=tasks&&!leaf?('<aside>'+tasks.map((t,n)=>row(i+'-'+j+'-'+n,t)).join('')+'</aside>'):'<aside><h2>'+icon(i)+(leaf?label:d[0])+'</h2><p>Navigation preview only. This page is not connected to the business system.</p>'+btn(leaf?i+'-'+j:i,'← Back to '+(leaf?label:d[0]))+'</aside>';return}
+grid.innerHTML=data.map((v,n)=>{
+if(home?!s&&n>=6:n!==i)return ''
+let rows=v.slice(1).map((t,m)=>{let a=n+'-'+(m+1),match=(v[0]+' '+t+' '+tr[v[0]]+' '+tr[t]).toLowerCase().includes(s)
+let children=t==='Material Survey'?[...sub[t],...views,'Create Request']:sub[t]||[]
+if(t==='Material Survey'&&!home)return row(a,t);if(!home&&children.length)return '<details '+(m===0?'open':'')+'><summary>'+t+'</summary>'+children.map((x,l)=>row(a+'-'+l,x)).join('')+'</details>'
+return (match?row(a,t):'')+(s?children.map((x,l)=>!(t==='Material Survey'&&l<4)&&(x+' '+tr[x]).toLowerCase().includes(s)?row(a+'-'+l,t+' / '+x):'').join(''):'')}).join('')
+return rows?'<aside style="--c:'+['#006ab0','#5149aa','#007b80','#007b80','#006ab0','#5149aa','#006ab0','#5149aa'][n]+'">'+(home?'<h2>'+icon(n)+v[0]+'</h2>':'')+rows+'</aside>':''}).join('')||'<p>No matching tasks. Try another keyword.</p>'
+}
+let qty=[10,5],types=['PCBA','Component','Component']
+const parts=[['M-1200','Control board',1,0,8],['M-2040','Connector',2,1,18],['M-3100','Housing',0,1,12]]
+function survey(k){
+const tabs=sub['Material Survey'],sum=parts.map(r=>qty[0]*r[2]+qty[1]*r[3])
+let heads=[['Product PN','Product','Order quantity','BOM status'],['Product PN','Level','Material PN','Description','Qty / unit','Material type'],['Material PN','PN-001','PN-002','Total required'],['Material PN','Description','Required','Available','Shortage']][k]
+let rows=[
+qty.map((x,n)=>['PN-00'+(n+1),['Controller A','Controller B'][n],'<input aria-label="Quantity '+(n+1)+'" type=number min=1 value="'+x+'" onchange="qty['+n+']=Math.max(1,Math.floor(+this.value));this.value=qty['+n+']">','<span class=badge>Loaded</span>']),
+qty.flatMap((_,n)=>parts.map((r,l)=>r[n+2]?['PN-00'+(n+1),1,r[0],r[1],r[n+2],'<select aria-label="Material type" onchange="types['+l+']=this.value;render()">'+['PCBA','Component','Assembly'].map(x=>'<option value="'+x+'" '+(x===types[l]?'selected':'')+'>'+x+'</option>').join('')+'</select>']:null).filter(Boolean)),
+parts.map((r,l)=>[r[0],qty[0]*r[2],qty[1]*r[3],sum[l]]),
+parts.map((r,l)=>[r[0],r[1],sum[l],r[4],sum[l]>r[4]?'<span class=warn>'+(sum[l]-r[4])+'</span>':0])
+][k]
+grid.innerHTML='<aside class=work><section><h2>'+['Selected products','BOM items','Material requirements','Stock & shortages'][k]+'</h2><span class=badge>Sample data · SZH</span></section><div class=scroll><table><tr><th>'+heads.join('</th><th>')+'</th></tr>'+rows.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</table></div><section><p>'+['Edit order quantities to recalculate material requirements.','Material types apply across both product BOMs.','Requirements are combined by material number.','Available stock is counted once per material.'][k]+'</p>'+btn('3-1-'+(k+1),k===3?'All Requests':'Next →','primary')+'</section></aside>'
+
+}
+let expanded=false,zh=false;try{zh=localStorage.cimpLang==='zh'}catch{}
+const views=['All Requests','My Requests','Pending Actions','History']
+const requests=[['MS-103','Controller A','JQ','Draft',0],['MS-102','Controller B','Lin','In Progress',1],['MS-101','Pilot build','JQ','In Progress',2],['MS-100','Sample build','Chen','Completed',3]]
+let current=requests[0]
+function choose(n){current=requests[n];qty=current.qty||=[10,5];types=current.types||=['PCBA','Component','Component'];go('3-1-'+current[4])}
+function createReq(e){e.preventDefault();let x=document.getElementById('project').value.trim();if(!x)return;requests.unshift(['MS-'+(100+requests.length),x,'JQ','Draft',0]);choose(0)}
+function workspace(k){
+crumb.innerHTML+=' / '+btn('3-1','Material Survey')
+titleText.textContent=[...sub['Material Survey'],...views,'Create Request'][k]
+if(k<4){survey(k);grid.querySelector('h2').prepend(current[0]+' · ');return}
+if(k===8){grid.innerHTML='<aside class=work><form onsubmit="createReq(event)"><h2>Request information</h2><label>Project name<input id=project type=text required maxlength=60 pattern=".*\\S.*"></label><p>Demo only. New requests use two sample products and reset on refresh.</p><section>'+btn('3-1','Cancel').replace('<button','<button type="button"')+'<button class=primary>Continue to BOM Lookup →</button></section></form></aside>';return}
+grid.innerHTML='<aside class=work><section><input type=text id=filterBox placeholder="'+(zh?'搜索申请编号或项目':'Search ID or project')+'" oninput="filterRows(this.value)"><span class=badge>Sample data · SZH</span></section><div class=scroll><table><thead><tr>'+['Request ID','Project','Requester','Status','Action'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+requests.map(([id,x,u,status,step],n)=>{
+if(k===5&&u!=='JQ'||k===6&&(u!=='JQ'||step===3)||k===7&&step!==3)return ''
+return '<tr><td>'+id+'</td><td>'+x.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</td><td>'+u+'</td><td><span class=badge>'+status+'</span></td><td><button onclick="choose('+n+')">'+(step===3?'View':step?'Continue':'Edit')+'</button></td></tr>'}).join('')+'</tbody></table><p id=empty hidden>No matching requests</p></div></aside>'
+}
+function filterRows(x){let count=0;for(let r of grid.querySelectorAll('tbody tr')){r.hidden=!r.textContent.toLowerCase().includes(x.toLowerCase());if(!r.hidden)count++}document.getElementById('empty').hidden=count>0}
+const tr={}
+function map(en,cn){en.forEach((t,n)=>tr[t]=cn.split('|')[n])}
+map(data.flat(),'报价与成本|报价模板|报价内容管理|审批与版本管理|成本偏差管理|客户订单|订单接收|订单确认|订单变更|订单状态|生产计划|创建生产订单|工艺流程|生产准备（物料及工装）|生产排程|物料管理|物料调查|物料采购|库存管理|生产执行|生产状态|EWAK 绩效与 OPL|成品与半成品入库|重新刷写|返工|反冲|发运与交付|发货审核|发运计划|物流跟踪|运费管理|主数据|物料号 / 利润中心|项目 / 产品 / 项目经理|工艺流程|用户权限管理|角色管理|权限管理')
+map([...Object.values(sub).flat(),...views],'BOM 查询|BOM 维护|需求汇总|库存与缺料概览|入库信息登记|到料记录|库存查询|出入库管理|全部申请|我的申请|待我处理|历史记录')
+map('Home|BUSINESS MODULES|ADMINISTRATION|Business modules|Search results|No matching tasks. Try another keyword.|All modules|Back to Material Survey|＋ Create Request|Create Request|REQUESTS|REQUEST WORKFLOW|Project|Requester|Request ID|Status|Action|Edit|View|Continue|Draft|Completed|In Progress|Sample data · SZH|No matching requests|Request information|Project name|Cancel|Continue to BOM Lookup →|Demo only. New requests use two sample products and reset on refresh.'.split('|'),'首页|业务模块|平台管理|业务模块|搜索结果|未找到匹配项，请更换关键词。|全部模块|返回物料调查|＋ 创建申请|创建申请|申请管理|申请流程|项目|申请人|申请编号|状态|操作|编辑|查看|继续|草稿|已完成|进行中|示例数据 · 苏州|未找到匹配申请|申请信息|项目名称|取消|继续查询 BOM →|演示模式。新申请使用两个示例产品，刷新页面后重置。')
+map('Product PN|Product|Order quantity|BOM status|Level|Material PN|Description|Qty / unit|Material type|Total required|Required|Available|Shortage|Selected products|BOM items|Material requirements|Stock & shortages|Next →|Return to BOM Lookup|Component|Assembly|Control board|Connector|Housing|Loaded|Controller A|Controller B|Pilot build|Sample build|Navigation preview only. This page is not connected to the business system.'.split('|'),'产品料号|产品|订单数量|BOM 状态|层级|物料号|描述|单位用量|物料类型|总需求量|需求数量|可用库存|缺料数量|已选产品|BOM 明细|物料需求|库存与缺料|下一步 →|返回 BOM 查询|元件|组件|控制板|连接器|外壳|已加载|控制器 A|控制器 B|试制项目|样件项目|仅供导航预览，尚未连接业务系统。')
+map(['Edit order quantities to recalculate material requirements.','Material types apply across both product BOMs.','Requirements are combined by material number.','Available stock is counted once per material.'],'修改订单数量可重新计算物料需求。|物料类型适用于两个产品的 BOM。|按物料号汇总需求。|同一物料的可用库存仅计算一次。')
+function switchLang(){zh=!zh;try{localStorage.cimpLang=zh?'zh':'en'}catch{};render()}
+function render(){let draft=document.getElementById('project')?.value;
+paint();if(draft&&document.getElementById('project'))document.getElementById('project').value=draft;document.documentElement.lang=zh?'zh-CN':'en';langBtn.textContent=zh?'English':'中文';q.placeholder=zh?'搜索模块或功能':'Search modules and tasks'
+if(!zh)return
+const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT)
+while(walker.nextNode()){let t=walker.currentNode,v=t.data.trim(),a=v.match(/^(0\d　|← Back to )(.+)$/)
+if(a&&tr[a[2]])t.data=(a[1].startsWith('←')?'← 返回':a[1])+tr[a[2]]
+else if(Object.hasOwn(tr,v))t.data=t.data.replace(v,tr[v])
+else if(v.startsWith('/ '))t.data=t.data.replace('Operations','业务').replace('Administration','平台管理')
+else if(v.startsWith('☰'))t.data='☰ 导航'
+}
+}
+q.oninput=onhashchange=render;render()
+
+</script></html>

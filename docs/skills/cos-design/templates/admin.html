@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>物料库存 · COS 管理页</title>
+  <style>
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    html, body { height: 100% }
+    body { display: flex; flex-direction: column; overflow: hidden; margin: 0; background: #f3f6fa; color: #142e47; font: 14px "Segoe UI", Arial, sans-serif }
+    article { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 30px 3.6% }
+    h1 { margin: 0; font-size: 29px; letter-spacing: -.7px }
+    p { margin: 6px 0 0; line-height: 1.6; color: #5d7186 }
+    .admin-title, .admin-controls, .tools, .group, button, .actions, .choice {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .admin-title { flex-wrap: wrap; justify-content: space-between; margin-bottom: 18px }
+    .admin-title > :first-child { flex: 1 1 320px }
+    .tools { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; max-width: 100% }
+    .group {
+      gap: 2px; height: 32px; padding: 2px; background: #f7f9fc;
+      border: 1px solid #dbe4ed; border-radius: 8px;
+    }
+    .group button {
+      height: 26px; padding: 0 12px; border: 1px solid transparent; border-radius: 6px;
+      background: transparent; color: #42596e; box-shadow: none;
+    }
+    .group button:hover { background: transparent }
+    .group button[aria-pressed=true], .group button[aria-pressed=true]:hover {
+      background: #102e48; color: #f3f6fa; border-color: #102e48;
+    }
+    button, input, select { font: inherit; color: inherit; border: 1px solid #cfdae3; background: white }
+    button {
+      gap: 6px; justify-content: center; padding: 6px 16px; color: #0065a3;
+      background: white; border: 1px solid #0068a9; border-radius: 20px;
+      cursor: pointer; white-space: nowrap;
+    }
+    button:hover { background: #edf6ff }
+    .primary { background: #102e48; color: #f3f6fa; border-color: #102e48 }
+    .primary:hover { background: #0c2438; border-color: #0c2438 }
+    button:disabled { opacity: .6; cursor: not-allowed }
+    svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
+    input:not([type=checkbox]) { padding: 11px 15px; border-radius: 6px; background: #f7f9fc; width: min(320px,100%); min-width: 0 }
+    select { padding: 9px; border-radius: 4px; border-color: #ccdbe4 }
+    .icon { width: 36px; height: 36px; padding: 0; border-radius: 18px }
+    .admin-contents, dialog {
+      min-width: 0; background: white; border: 1px solid #dbe4ed; border-radius: 10px;
+      box-shadow: 0 3px 6px #16375505;
+    }
+    .admin-contents { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden }
+    dialog { padding: 12px 24px 24px }
+    .admin-controls {
+      display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin: 0 0 8px; padding: 8px 16px; background: white;
+      border: 0; border-radius: 10px; box-shadow: 0 3px 6px #16375505;
+    }
+    .admin-controls .tools { flex: 0 0 auto; width: auto; margin-left: auto; flex-wrap: nowrap }
+    .admin-controls input:not([type=checkbox]), .admin-controls select { height: 36px; padding-block: 0; border-color: #e6ecf2 }
+    .admin-controls input[type=search] { flex: 0 0 auto; width: 280px; max-width: 100%; padding-inline: 12px }
+    .admin-controls select { padding-inline: 8px }
+    #clear {
+      height: 36px; padding: 0 16px; color: #668096; background: #f7f9fc;
+      border-color: #e4ebf1;
+    }
+    #clear:hover { color: #496379; background: #eef2f6 }
+    #columns { border: 0; background: transparent }
+    #columns.filtered, #columns.filtered:hover { border: 1px solid #102e48; color: #102e48; background: #edf6ff }
+    .pager { display: flex; align-items: center; gap: 14px; min-width: 0; color: #496379 }
+    .pages { display: flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums }
+    .pages .icon { width: 32px; height: 32px; border: 0; background: transparent; color: #496379 }
+    .pages .icon:hover:not(:disabled) { background: #edf6ff }
+    #page { min-width: 52px; text-align: center }
+    #count { color: #496379; font-variant-numeric: tabular-nums }
+    .columns { position: relative }
+    #choices {
+      position: absolute; top: calc(100% + 6px); right: 0; z-index: 5;
+      padding: 12px; width: 180px; background: white; border: 1px solid #dbe4ed;
+      border-radius: 6px; box-shadow: 0 3px 6px #16375505; max-height: 42vh; overflow: auto;
+    }
+    .choice { padding: 6px 0; gap: 6px; cursor: pointer }
+    .choice input { accent-color: #0068a9 }
+    #restore { width: 100%; margin-top: 6px }
+    .scroll { flex: 1; min-height: 0; overflow: auto; isolation: isolate }
+    table { border-collapse: separate; border-spacing: 0; white-space: nowrap; text-align: left; width: 100%; font-size: 13px }
+    th, td { padding: 6px 12px; border-bottom: 1px solid #e4ebf1; border-right: 1px solid #e4ebf1 }
+    th:last-child, td:last-child, th:nth-last-child(2), td:nth-last-child(2) { border-right: 0 }
+    th { position: sticky; top: 0; z-index: 2; background: #f0f5f9; color: #496379 }
+    th button { border: 0; border-radius: 0; color: inherit; padding: 0; background: transparent; font-weight: inherit }
+    th button:hover { background: transparent }
+    th button::after { content: "↕"; color: #668096 }
+    th[aria-sort] button { color: #005c99 }
+    th[aria-sort=ascending] button::after { content: "↑" }
+    th[aria-sort=descending] button::after { content: "↓" }
+    tbody tr { --row: white; --pk: #e8f3fb }
+    tbody tr:nth-child(even) { --row: #f7f9fc; --pk: #dcecf8 }
+    tbody tr:hover { --row: #edf6ff; --pk: #d0e6f6 }
+    td { background: var(--row) }
+    th.pk { background: #d4e6f4 }
+    td.pk { background: var(--pk) }
+    th.key, td.key, th.action, td.action { position: sticky; z-index: 1 }
+    th.key, td.key { left: 0; border-right: 1px solid #e4ebf1 }
+    th.action, td.action { right: 0; border-left: 1px solid #e4ebf1; text-align: center }
+    th.key, th.action { z-index: 3 }
+    td.key { color: #005c99; font-weight: 600 }
+    th.seq, td.seq { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums }
+    td.seq { color: #496379; font-weight: 600 }
+    .numeric { text-align: right; font-variant-numeric: tabular-nums }
+    .numeric button { margin-left: auto }
+    .good { color: #007067; font-weight: 600 }
+    .warn { color: #ad5200; font-weight: 600 }
+    .actions { justify-content: center; gap: 6px }
+    .actions button { width: 30px; height: 30px; padding: 0; border-radius: 8px; border-color: #bdd1e0 }
+    td .actions button { border: 0; background: transparent }
+    .actions button:hover { background: #edf6ff }
+    .cards {
+      flex: 1; min-height: 0; display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-auto-rows: max-content; align-items: start; align-content: start;
+      gap: 12px; overflow: auto;
+    }
+    .record {
+      display: flex; flex-direction: column; gap: 8px; min-width: 0; height: max-content;
+      padding: 12px 14px 14px; background: white; border: 1px solid #dbe4ed;
+      border-radius: 10px; box-shadow: 0 3px 6px #16375505;
+    }
+    .record header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px }
+    .record .basic { display: flex; flex-direction: column; gap: 4px; min-width: 0 }
+    .record .key { color: #005c99; font-weight: 600 }
+    .record p { margin: 0; font-weight: 600; white-space: normal }
+    .record .actions button { border: 0; background: transparent }
+    .record dl { display: grid; gap: 8px; margin: 4px 0 0 }
+    .record dl div { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+    .record dt { color: #496379 }
+    .record dd { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin: 0; min-width: 0 }
+    .record dd svg { width: 14px; height: 14px; color: #668096 }
+    .admin-contents.is-cards { background: transparent; border: 0; box-shadow: none; overflow: hidden }
+    #feedback:empty { display: none }
+    #empty { text-align: center; padding: 24px }
+    dialog { color: inherit; width: min(390px,90%) }
+    dialog::backdrop { background: #102e4866 }
+    dialog label { display: grid; gap: 8px; margin: 18px 0 }
+    @media (max-width: 800px) {
+      article { padding: 20px 4% }
+      .admin-contents { padding: 0 }
+      .tools { gap: 6px }
+      th.key, td.key, th.action, td.action { padding-inline: 6px }
+    }
+    @media (max-width: 600px) {
+      .tools, .admin-controls .tools { width: 100%; flex-wrap: wrap; margin-left: 0 }
+      .admin-title button { padding-inline: 12px }
+      .admin-controls input[type=search] { width: 100% }
+      #choices { right: auto; left: 0 }
+      .actions { gap: 0 }
+    }
+  </style>
+</head>
+<body>
+  <article>
+    <div class="admin-title">
+      <div>
+        <h1>物料库存</h1>
+        <p>苏州工厂 · 示例数据，仅在本页临时保存。上传 JSON 替换台账，下载导出当前筛选结果。</p>
+      </div>
+      <div class="tools">
+        <div class="group" role="group" aria-label="展示方式">
+          <button type="button" data-view="table" aria-pressed="true">表格</button>
+          <button type="button" data-view="cards" aria-pressed="false">卡片</button>
+        </div>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+        <button id="upload"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>上传</button>
+        <button id="download" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载</button>
+      </div>
+    </div>
+    <section class="admin-controls" aria-label="库存筛选">
+      <div class="pager">
+        <output id="count" aria-label="匹配条数 / 总条数"></output>
+        <div class="pages" role="group" aria-label="分页">
+          <button type="button" id="prev" class="icon" aria-label="上一页">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg>
+          </button>
+          <span id="page">1 / 1</span>
+          <button type="button" id="next" class="icon" aria-label="下一页">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="tools">
+        <input id="query" type="search" aria-label="搜索物料" placeholder="搜索物料编号、名称或仓位">
+        <select id="status" aria-label="库存状态">
+          <option value="">全部状态</option>
+          <option>正常</option><option>低于安全库存</option><option>无库存</option>
+        </select>
+        <div class="columns">
+          <button id="columns" class="icon" aria-label="筛选显示列" title="筛选显示列" aria-controls="choices" aria-expanded="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16l-6.2 7.2V19l-3.6 1.6v-8.4L4 5z"/></svg>
+          </button>
+          <div id="choices" hidden>
+            <div id="fields"></div>
+            <button id="restore">恢复默认列</button>
+          </div>
+        </div>
+        <button id="clear">重置</button>
+      </div>
+    </section>
+    <div class="admin-contents">
+      <div class="scroll" tabindex="0" role="region" aria-label="物料库存表">
+        <table aria-label="库存明细">
+          <thead><tr></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="cards" hidden aria-label="物料库存卡片"></div>
+      <p id="empty" hidden>未找到匹配物料，请调整查询条件。</p>
+      <p id="feedback" role="status"></p>
+    </div>
+  </article>
+  <dialog aria-labelledby="recordTitle">
+    <form>
+      <h2 id="recordTitle"></h2>
+      <p id="summary"></p>
+      <label>可用库存<input type="number" id="quantity" required min="0" step="1" max="9007199254740991"></label>
+      <div class="tools">
+        <button type="button" id="close">关闭</button>
+        <button class="primary" id="save">保存</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+    const $ = selector => document.querySelector(selector);
+    const primaryKeys = new Set(['id']);
+    const fields = [
+      ['id', '物料编号'], ['name', '物料名称'], ['category', '物料类别'],
+      ['spec', '规格型号'], ['batch', '批次号'], ['supplier', '供应商'],
+      ['location', '仓位'], ['warehouse', '仓库'], ['owner', '负责人'],
+      ['buyer', '采购员'], ['unit', '单位'], ['stock', '可用库存'],
+      ['limit', '安全库存'], ['inbound', '最近入库'], ['status', '库存状态'],
+      ['remark', '备注']
+    ];
+    const materials = [
+      ['电源控制板', '电子组件'], ['线束连接器', '电气零件'], ['铝合金外壳', '结构件'],
+      ['压力传感器', '传感器'], ['屏蔽电缆', '电气零件'], ['驱动电机', '机电组件']
+    ];
+    let rows = Array.from({ length: 234 }, (_, i) => {
+      const [name, category] = materials[i % materials.length];
+      return {
+        id: `M-${1200 + i}`, name: `${name} ${100 + i}`, category,
+        spec: `${category.slice(0, 2)}-${100 + i % 50}-A${i % 9}`,
+        batch: `BN-2026-${String(i % 12 + 1).padStart(2, '0')}-${1000 + i}`,
+        supplier: ['苏州精密电子', '无锡线束科技', '宁波结构件厂', '常州传感仪器'][i % 4],
+        location: `SZH-${'ABC'[i % 3]}-${101 + i}`,
+        warehouse: ['原材料仓', '线边仓', '成品仓', '备件仓'][i % 4],
+        owner: ['陈晨', '张宁', '周林', '王珂'][i % 4],
+        buyer: ['李敏', '赵磊', '孙倩', '周航'][i % 4],
+        unit: ['件', '套', '米', '台'][i % 4],
+        stock: i % 24 === 0 ? 0 : 1 + i * 37 % 240, limit: 30 + i % 5 * 10,
+        inbound: `2026-${String(i % 12 + 1).padStart(2, '0')}-${String(i % 28 + 1).padStart(2, '0')}`,
+        remark: i % 5 === 0 ? '待复检，暂不发料' : '常规备料'
+      };
+    });
+    const state = { view: 'table', sort: '', direction: 1, hidden: new Set(), page: 1, pageSize: 20 };
+    const collator = new Intl.Collator('zh-CN', { numeric: true });
+    const statusOf = row => row.stock === 0 ? '无库存' : row.stock < row.limit ? '低于安全库存' : '正常';
+    const value = (row, key) => key === 'status' ? statusOf(row) : (row[key] ?? '');
+    const visibleFields = () => fields.filter(([key]) => !state.hidden.has(key));
+
+    function results() {
+      const keyword = $('#query').value.trim().toLowerCase();
+      const status = $('#status').value;
+      const matches = rows.filter(row =>
+        (!status || statusOf(row) === status) &&
+        [row.id, row.name, row.location].some(text => text.toLowerCase().includes(keyword))
+      );
+      if (state.sort) matches.sort((a, b) => {
+        const x = value(a, state.sort), y = value(b, state.sort);
+        return state.direction * (typeof x === 'number' ? x - y : collator.compare(x, y));
+      });
+      return matches;
+    }
+
+    function renderHeader() {
+      const head = $('thead tr');
+      head.replaceChildren();
+      const seq = document.createElement('th');
+      seq.className = 'key seq';
+      seq.scope = 'col';
+      seq.textContent = '编号';
+      head.append(seq);
+      for (const [key, label] of visibleFields()) {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        if (primaryKeys.has(key)) th.className = 'key pk';
+        if (['stock','limit'].includes(key)) th.className = 'numeric';
+        const button = document.createElement('button');
+        button.textContent = label;
+        button.dataset.sort = key;
+        button.onclick = () => {
+          state.direction = state.sort === key ? -state.direction : 1;
+          state.sort = key;
+          renderRows(true, true);
+        };
+        th.append(button);
+        head.append(th);
+      }
+      const action = document.createElement('th');
+      action.className = 'action';
+      action.scope = 'col';
+      action.textContent = '操作';
+      head.append(action);
+    }
+
+    function actionButtons(row) {
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      for (const [label, path] of [
+        ['查看', 'M2 12Q12-3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
+        ['编辑', 'M4 16L16 4l4 4L8 20H4ZM14 6l4 4']
+      ]) {
+        const button = document.createElement('button');
+        button.title = `${label} ${row.id}`;
+        button.setAttribute('aria-label', button.title);
+        button.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg>`;
+        button.onclick = () => openRecord(row, label === '编辑');
+        actions.append(button);
+      }
+      return actions;
+    }
+
+    function renderRows(resetScroll = true, resetPage = false) {
+      const matches = results();
+      if (resetPage) state.page = 1;
+      const pages = Math.max(1, Math.ceil(matches.length / state.pageSize));
+      state.page = Math.min(Math.max(state.page, 1), pages);
+      const start = (state.page - 1) * state.pageSize;
+      const pageRows = matches.slice(start, start + state.pageSize);
+      const cards = state.view === 'cards';
+      $('#count').textContent = `${matches.length} / ${rows.length} 条`;
+      $('#page').textContent = matches.length ? `${state.page} / ${pages}` : '0 / 0';
+      $('#prev').disabled = state.page <= 1 || !matches.length;
+      $('#next').disabled = state.page >= pages || !matches.length;
+      $('#empty').hidden = matches.length > 0;
+      $('#download').disabled = matches.length === 0;
+      $('#feedback').textContent = '';
+      $('.scroll').hidden = cards;
+      $('.cards').hidden = !cards;
+      $('.admin-contents').classList.toggle('is-cards', cards);
+      for (const button of document.querySelectorAll('[data-sort]')) {
+        const th = button.parentElement;
+        if (button.dataset.sort === state.sort) th.setAttribute('aria-sort', state.direction === 1 ? 'ascending' : 'descending');
+        else th.removeAttribute('aria-sort');
+      }
+      const columns = visibleFields();
+      const body = document.createDocumentFragment();
+      const board = document.createDocumentFragment();
+      pageRows.forEach((row, index) => {
+        const number = start + index + 1;
+        const tr = document.createElement('tr');
+        const seq = tr.insertCell();
+        seq.className = 'key seq';
+        seq.textContent = String(number);
+        for (const [key] of columns) {
+          const cell = tr.insertCell();
+          cell.textContent = value(row, key);
+          if (primaryKeys.has(key)) cell.className = 'key pk';
+          if (['stock','limit'].includes(key)) cell.classList.add('numeric');
+          if (['stock','status'].includes(key)) cell.classList.add(statusOf(row) === '正常' ? 'good' : 'warn');
+        }
+        const cell = tr.insertCell();
+        cell.className = 'action';
+        cell.append(actionButtons(row));
+        body.append(tr);
+
+        const card = document.createElement('article');
+        card.className = 'record';
+        const head = document.createElement('header');
+        const basic = document.createElement('div');
+        basic.className = 'basic';
+        const title = document.createElement('strong');
+        title.className = 'key';
+        title.textContent = row.id;
+        basic.append(title);
+        if (!state.hidden.has('name')) {
+          const name = document.createElement('p');
+          name.textContent = row.name;
+          basic.append(name);
+        }
+        head.append(basic, actionButtons(row));
+        card.append(head);
+        const highlights = [
+          ['category', '物料类别'],
+          ['supplier', '供应商'],
+          ['owner', '负责人', 'M12 12a3.2 3.2 0 1 0-3.2-3.2A3.2 3.2 0 0 0 12 12zM6.2 19.2a5.8 5.8 0 0 1 11.6 0'],
+          ['buyer', '采购员', 'M12 12a3.2 3.2 0 1 0-3.2-3.2A3.2 3.2 0 0 0 12 12zM6.2 19.2a5.8 5.8 0 0 1 11.6 0'],
+          ['inbound', '最近入库', 'M7 3v3M17 3v3M4.5 8h15M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z'],
+          ['status', '库存状态']
+        ];
+        const list = document.createElement('dl');
+        for (const [key, label, icon] of highlights) {
+          if (state.hidden.has(key)) continue;
+          const item = document.createElement('div');
+          const dt = document.createElement('dt');
+          dt.textContent = label;
+          const dd = document.createElement('dd');
+          if (icon) dd.insertAdjacentHTML('beforeend', `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icon}"/></svg>`);
+          const text = document.createElement('span');
+          text.textContent = value(row, key);
+          if (key === 'status') text.className = statusOf(row) === '正常' ? 'good' : 'warn';
+          dd.append(text);
+          item.append(dt, dd);
+          list.append(item);
+        }
+        if (list.childElementCount) card.append(list);
+        board.append(card);
+      });
+      $('tbody').replaceChildren(body);
+      $('.cards').replaceChildren(board);
+      pinLeft();
+      if (resetScroll) (cards ? $('.cards') : $('.scroll')).scrollTop = 0;
+    }
+
+    function openRecord(row, edit) {
+      $('#recordTitle').textContent = `${row.id} · ${row.name}`;
+      $('#summary').textContent = `${row.category} · ${row.location} · ${row.owner} · 安全库存 ${row.limit} · ${statusOf(row)}`;
+      $('#quantity').value = row.stock;
+      $('#quantity').readOnly = !edit;
+      $('#save').hidden = !edit;
+      $('form').onsubmit = event => {
+        event.preventDefault();
+        if (!edit) return;
+        row.stock = $('#quantity').valueAsNumber;
+        $('dialog').close();
+        renderRows(false);
+        $('#feedback').textContent = `${row.id} 库存已更新。`;
+      };
+      $('dialog').showModal();
+    }
+    $('#close').onclick = () => $('dialog').close();
+
+    function pinLeft() {
+      if ($('.scroll').hidden) return;
+      const heads = [...document.querySelectorAll('thead th.key')];
+      let offset = 0;
+      for (const th of heads) {
+        const nth = th.cellIndex + 1;
+        document.querySelectorAll(`thead th:nth-child(${nth}), tbody td:nth-child(${nth})`).forEach(cell => {
+          cell.style.left = `${offset}px`;
+        });
+        offset += th.offsetWidth;
+      }
+    }
+    window.addEventListener('resize', pinLeft);
+
+    function markColumns() {
+      const filtered = state.hidden.size > 0;
+      $('#columns').classList.toggle('filtered', filtered);
+      $('#columns').setAttribute('aria-pressed', String(filtered));
+    }
+    function toggleColumns(open) {
+      $('#choices').hidden = !open;
+      $('#columns').setAttribute('aria-expanded', String(open));
+    }
+    $('#columns').onclick = () => toggleColumns($('#choices').hidden);
+    document.addEventListener('click', e => { if (!e.target.closest('.columns')) toggleColumns(false) });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !$('#choices').hidden) {
+        toggleColumns(false);
+        $('#columns').focus();
+      }
+    });
+    for (const [key, name] of fields.slice(1)) {
+      const label = document.createElement('label');
+      label.className = 'choice';
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = true;
+      box.onchange = () => {
+        if (box.checked) state.hidden.delete(key);
+        else state.hidden.add(key);
+        if (state.hidden.has(state.sort)) state.sort = '';
+        markColumns();
+        renderHeader();
+        renderRows(false);
+      };
+      label.append(box, name);
+      $('#fields').append(label);
+    }
+    $('#restore').onclick = () => {
+      state.hidden.clear();
+      document.querySelectorAll('.choice input').forEach(box => box.checked = true);
+      markColumns();
+      renderHeader();
+      renderRows(false);
+    };
+    $('#query').oninput = $('#status').onchange = () => renderRows(true, true);
+    $('#clear').onclick = () => {
+      $('#query').value = $('#status').value = '';
+      renderRows(true, true);
+    };
+    $('#prev').onclick = () => { state.page -= 1; renderRows(); };
+    $('#next').onclick = () => { state.page += 1; renderRows(); };
+    const modes = document.querySelectorAll('.group button');
+    modes.forEach(button => button.onclick = () => {
+      modes.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      state.view = button.dataset.view;
+      renderRows(false);
+    });
+
+    $('#download').onclick = () => {
+      const data = results();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      link.download = 'inventory.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      $('#feedback').textContent = `已生成 ${data.length} 条记录的 JSON 文件。`;
+    };
+    $('#upload').onclick = () => $('#file').click();
+    $('#file').onchange = async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      event.target.value = '';
+      try {
+        const data = JSON.parse(await file.text());
+        const valid = Array.isArray(data) && data.length && data.every(row => row &&
+          ['id','name','category','location','owner'].every(key => typeof row[key] === 'string' && row[key].trim()) &&
+          ['stock','limit'].every(key => Number.isSafeInteger(row[key]) && row[key] >= 0)
+        );
+        if (!valid || new Set(data.map(row => row.id)).size !== data.length) throw new Error();
+        if (!confirm(`用 ${data.length} 条记录替换本页台账？`)) return;
+        rows = data;
+        renderRows(true, true);
+        $('#feedback').textContent = `已载入 ${rows.length} 条记录。`;
+      } catch {
+        $('#feedback').textContent = '未载入：请按下载样例提供非空 JSON 数组，编号唯一，库存为非负整数。';
+      }
+    };
+    renderHeader();
+    renderRows();
+  </script>
+</body>
+</html>
