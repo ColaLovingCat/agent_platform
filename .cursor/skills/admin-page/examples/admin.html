@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data admin</title>
+  <style>
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    html, body { height: 100% }
+    body { display: flex; flex-direction: column; overflow: hidden; margin: 0; background: #f3f6fa; color: #142e47; font: 14px "Segoe UI", Arial, sans-serif }
+    article { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 30px 3.6% }
+    h1 { margin: 0; font-size: 29px; letter-spacing: -.7px }
+    p { margin: 6px 0 0; line-height: 1.6; color: #5d7186 }
+    .admin-title, .admin-controls, .tools, .group, button, .actions, .choice {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .admin-title { flex-wrap: wrap; justify-content: space-between; margin-bottom: 18px }
+    .admin-title > :first-child { flex: 1 1 320px }
+    .tools { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; max-width: 100% }
+    .admin-title .group { align-self: stretch }
+    .group {
+      align-items: stretch; gap: 2px; height: auto; padding: 3px;
+      background: #f1f1f1; border: 1px solid #e4ebf1; border-radius: 999px;
+    }
+    .group button {
+      height: auto; padding: 0 14px; border: 0; border-radius: 999px;
+      background: transparent; color: #8a8a8a; font-weight: 500; box-shadow: none;
+    }
+    .group button:hover { background: transparent; color: #8a8a8a }
+    .group button[aria-pressed=true], .group button[aria-pressed=true]:hover {
+      background: white; color: #333; font-weight: 700; border-color: transparent;
+      box-shadow: 0 1px 2px #0000001a;
+    }
+    .group.icons button { width: 24px; padding: 0 }
+    .group.icons svg { width: 15px; height: 15px }
+    button, input, select { font: inherit; color: inherit; border: 1px solid #cfdae3; background: white }
+    button {
+      gap: 6px; justify-content: center; padding: 6px 16px; color: #0065a3;
+      background: white; border: 1px solid #0068a9; border-radius: 20px;
+      cursor: pointer; white-space: nowrap;
+    }
+    button:hover { background: #edf6ff }
+    .primary { background: #102e48; color: #f3f6fa; border-color: #102e48 }
+    .primary:hover { background: #0c2438; border-color: #0c2438 }
+    button:disabled { opacity: .6; cursor: not-allowed }
+    svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
+    input:not([type=checkbox]) { padding: 11px 15px; border-radius: 6px; background: #f7f9fc; width: min(320px,100%); min-width: 0 }
+    select { padding: 9px; border-radius: 4px; border-color: #ccdbe4 }
+    .icon { width: 36px; height: 36px; padding: 0; border-radius: 18px }
+    .admin-contents, dialog {
+      min-width: 0; background: white; border: 1px solid #dbe4ed; border-radius: 10px;
+      box-shadow: 0 3px 6px #16375505;
+    }
+    .admin-contents { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden }
+    dialog { padding: 0 }
+    .admin-controls {
+      display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin: 0 0 8px; padding: 8px 16px; background: white;
+      border: 0; border-radius: 10px; box-shadow: 0 3px 6px #16375505;
+    }
+    .admin-controls .tools { flex: 0 0 auto; width: auto; margin-left: auto; flex-wrap: nowrap }
+    .admin-controls input:not([type=checkbox]), .admin-controls select { height: 36px; padding-block: 0; border-color: #e6ecf2 }
+    .admin-controls input[type=search] {
+      flex: 0 0 auto; width: 180px; max-width: 100%; padding-inline: 12px;
+      transition: width 160ms ease;
+    }
+    .admin-controls input[type=search]:hover,
+    .admin-controls input[type=search]:focus { width: 280px }
+    .admin-controls select { padding-inline: 8px }
+    #clear {
+      height: 36px; padding: 0 16px; color: #668096; background: #f7f9fc;
+      border-color: #e4ebf1;
+    }
+    #clear:hover { color: #496379; background: #eef2f6 }
+    #columns { border: 1px solid #e4ebf1; background: transparent }
+    #columns.filtered, #columns.filtered:hover { border: 1px solid #102e48; color: #102e48; background: #edf6ff }
+    .pager { display: flex; align-items: center; gap: 14px; min-width: 0; color: #496379 }
+    .pages { display: flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums }
+    .pages .icon { width: 32px; height: 32px; border: 0; background: transparent; color: #496379 }
+    .pages .icon:hover:not(:disabled) { background: #edf6ff }
+    #page { min-width: 52px; text-align: center; color: #8a8a8a }
+    #page .num { color: #142e47 }
+    #count { color: #8a8a8a; font-variant-numeric: tabular-nums }
+    #count .num { color: #142e47 }
+    .columns { position: relative }
+    #choices {
+      position: absolute; top: calc(100% + 6px); right: 0; z-index: 5;
+      padding: 12px; width: 220px; background: white; border: 1px solid #dbe4ed;
+      border-radius: 6px; box-shadow: 0 3px 6px #16375505; max-height: 42vh; overflow: auto;
+    }
+    .column-bulk { display: flex; gap: 6px; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid #f0f4f8 }
+    .column-bulk button {
+      flex: 1; height: 28px; padding: 0 8px; color: #0065a3; background: white;
+      border: 1px solid #dbe4ed; border-radius: 6px;
+    }
+    .column-bulk button:hover { background: #edf6ff }
+    .choice { padding: 6px 0; gap: 6px; cursor: pointer }
+    .choice input { accent-color: #0068a9 }
+    .scroll { flex: 1; min-height: 0; overflow: auto; isolation: isolate }
+    table { border-collapse: separate; border-spacing: 0; white-space: nowrap; text-align: left; width: 100%; font-size: 13px }
+    th, td { padding: 6px 20px; border-bottom: 1px solid #f0f4f8; border-right: 0 }
+    th { position: sticky; top: 0; z-index: 2; background: #f0f5f9; color: #496379 }
+    th.sortable { cursor: pointer }
+    th.sortable:hover { background: #dce7f1 }
+    th.pk.sortable:hover { background: #cfe2f0 }
+    .sort { display: flex; align-items: center; gap: 6px; pointer-events: none }
+    th.numeric .sort { justify-content: flex-end }
+    .sort-arrows { display: inline-flex; flex-direction: column; gap: 0; flex: none }
+    .sort-arrows span {
+      display: flex; align-items: center; justify-content: center;
+      width: 10px; height: 5px; color: #c5d0da; line-height: 0;
+    }
+    .sort-arrows span.on { color: #3e556b }
+    .sort-arrows svg { width: 8px; height: 4px; stroke-width: 1.6 }
+    .empty { color: #c5d0da }
+    .hit { background: #fcaf17; color: inherit; border-radius: 2px }
+    tbody tr { --row: white; --pk: #f4f9fc; cursor: pointer }
+    tbody tr:nth-child(even) { --row: #fbfcfd; --pk: #eef6fb }
+    tbody tr:hover { --row: #f3f8fc; --pk: #e7f3fa }
+    tbody tr.clicked, tbody tr.clicked:hover { --row: #d4ebf8; --pk: #c3e2f4 }
+    tbody tr.clicked td.seq { box-shadow: inset 3px 0 0 #0068a9 }
+    td { background: var(--row) }
+    th.pk { background: #e7f2f8 }
+    td.pk { background: var(--pk) }
+    th.key, td.key, th.action, td.action { position: sticky; z-index: 1 }
+    th.key, td.key { left: 0 }
+    th.freeze-edge, td.freeze-edge, th.action, td.action { overflow: visible }
+    th.freeze-edge::after, td.freeze-edge::after,
+    th.action::after, td.action::after {
+      content: ""; position: absolute; top: 0; bottom: -1px; width: 12px; pointer-events: none;
+    }
+    th.freeze-edge::after, td.freeze-edge::after {
+      left: 100%; background: linear-gradient(to right, #1637551f, #16375500);
+    }
+    th.action, td.action { right: 0; text-align: center }
+    th.action::after, td.action::after {
+      right: 100%; background: linear-gradient(to left, #1637551f, #16375500);
+    }
+    th.key, th.action { z-index: 3 }
+    td.key { color: #005c99; font-weight: 600 }
+    th.seq, td.seq { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums }
+    td.seq { color: #496379; font-weight: 600 }
+    .numeric { text-align: right; font-variant-numeric: tabular-nums }
+    .good { color: #007067; font-weight: 600 }
+    .warn { color: #ad5200; font-weight: 600 }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px;
+      border-radius: 999px; font-weight: 600; line-height: 18px; white-space: nowrap;
+    }
+    .tag::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none;
+    }
+    .tag.ok { color: #15731d; background: #e7f6e9 }
+    .tag.bad { color: #9a5414; background: #fff1e4 }
+    .actions { justify-content: center; gap: 6px }
+    .actions button { width: 30px; height: 30px; padding: 0; border-radius: 8px; border-color: #bdd1e0 }
+    td .actions button { border: 0; background: transparent }
+    .actions button:hover { background: #edf6ff }
+    .cards {
+      flex: 1; min-height: 0; display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-auto-rows: max-content; align-items: start; align-content: start;
+      gap: 12px; overflow: auto;
+    }
+    .record {
+      display: flex; flex-direction: column; gap: 8px; min-width: 0; height: max-content;
+      padding: 12px 14px 14px; background: white; border: 1px solid #dbe4ed;
+      border-radius: 10px; box-shadow: 0 3px 6px #16375505; cursor: pointer;
+    }
+    .record.clicked { background: #d4ebf8; border-color: #0068a9; box-shadow: inset 3px 0 0 #0068a9 }
+    .record header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px }
+    .record .basic { display: flex; flex-direction: column; gap: 4px; min-width: 0 }
+    .record .key, .record p, .record dt .label, .record dd > span, .record dd .tag {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+    }
+    .record .key { display: block; color: #005c99; font-weight: 600 }
+    .record p { margin: 0; font-weight: 600 }
+    .record header .actions { flex: none }
+    .record .actions button { border: 0; background: transparent }
+    .record dl {
+      display: grid; gap: 10px; margin: 0; padding-top: 10px;
+      border-top: 1px solid #e4ebf1;
+    }
+    .record dl div { display: grid; grid-template-columns: minmax(88px, 38%) minmax(0, 1fr); align-items: center; gap: 12px }
+    .record dt { display: flex; align-items: center; gap: 6px; min-width: 0; color: #a8b0ba; font-weight: 500 }
+    .record dt .mark { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; flex: none }
+    .record dt .mark svg { width: 14px; height: 14px; color: currentColor }
+    .record dt .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor }
+    .record dt .label { flex: 1 1 0 }
+    .record dd { display: flex; align-items: center; justify-content: flex-start; gap: 4px; margin: 0; min-width: 0; color: #142e47; text-align: left }
+    .record dd > span:not(.tag) { flex: 1 1 0 }
+    .record dd .tag { flex: none; width: max-content; max-width: 100% }
+    .with-icon { display: inline-flex; align-items: center; gap: 4px; }
+    .with-icon svg, .record dd svg { width: 14px; height: 14px; color: #668096; }
+    .admin-contents.is-cards { background: transparent; border: 0; box-shadow: none; overflow: hidden }
+    #feedback:empty { display: none }
+    #empty { text-align: center; padding: 24px }
+    dialog { color: inherit; width: min(860px, 94vw); max-height: calc(100vh - 40px); overflow: hidden }
+    dialog[open] { display: flex; flex-direction: column }
+    dialog form { display: flex; flex-direction: column; min-height: 0; max-height: 100%; overflow: hidden }
+    dialog::backdrop { background: #102e4866 }
+    dialog h2 { flex: none; margin: 0; padding: 16px 24px 8px; font-size: 22px }
+    dialog .dialog-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 24px }
+    dialog .form-group {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px;
+      margin: 0; padding: 18px 0;
+    }
+    dialog .form-group + .form-group { border-top: 1px dashed #d5dee6 }
+    dialog h3 {
+      grid-column: 1 / -1; margin: 0; font-size: 13px; font-weight: 600;
+      color: #8a8a8a; text-transform: uppercase; letter-spacing: .04em;
+    }
+    dialog label { display: grid; gap: 6px; margin: 0; font-size: 13px; font-weight: 600 }
+    dialog label.half { grid-column: 1 }
+    dialog label.full, dialog .hint { grid-column: 1 / -1 }
+    dialog .hint { margin: 0; color: #8a8a8a; font-size: 12px; font-weight: 400 }
+    dialog input:not([type=checkbox]), dialog select, dialog textarea {
+      width: 100%; border: 1px solid #d7e0e8; border-radius: 8px; background: white;
+    }
+    dialog textarea { min-height: 96px; padding: 10px 12px; resize: vertical }
+    dialog input::placeholder, dialog textarea::placeholder { color: #9aa8b5; font-weight: 400 }
+    dialog .picker {
+      display: flex; align-items: center; min-width: 0; position: relative;
+      border: 1px solid #d7e0e8; border-radius: 8px; background: white; overflow: hidden;
+    }
+    dialog .picker input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer }
+    dialog .picker-btn {
+      padding: 10px 14px; background: #f3f5f7; border-right: 1px solid #d7e0e8; font-weight: 500;
+    }
+    dialog .picker-name {
+      padding: 10px 12px; color: #8a8a8a; font-weight: 400;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    dialog .drop {
+      display: grid; justify-items: center; gap: 4px; position: relative; padding: 28px 16px;
+      border: 1px solid #d7e0e8; border-radius: 10px; background: white; cursor: pointer;
+    }
+    dialog .drop input { position: absolute; width: 1px; height: 1px; opacity: 0 }
+    dialog .drop svg { width: 28px; height: 28px; color: #1a9ad7 }
+    dialog .drop em { color: #0086c9; font-style: normal }
+    dialog .drop-note { color: #8a8a8a; font-size: 12px; font-weight: 400 }
+    dialog .drop.over { border-color: #0068a9; background: #f4f9fc }
+    dialog form[data-locked] .picker,
+    dialog form[data-locked] .drop { opacity: .7; pointer-events: none }
+    dialog .tools {
+      flex: none; justify-content: flex-end; margin: 0; padding: 12px 24px 16px;
+      border-top: 1px solid #e4ebf1;
+    }
+    @media (max-width: 700px) {
+      dialog .form-group { grid-template-columns: 1fr }
+      dialog label.half { grid-column: auto }
+    }
+    @media (max-width: 800px) {
+      article { padding: 20px 4% }
+      .admin-contents { padding: 0 }
+      .tools { gap: 6px }
+      th.key, td.key, th.action, td.action { padding-inline: 12px }
+    }
+    @media (max-width: 600px) {
+      .tools, .admin-controls .tools { width: 100%; flex-wrap: wrap; margin-left: 0 }
+      .admin-title button { padding-inline: 12px }
+      .admin-controls input[type=search],
+      .admin-controls input[type=search]:hover,
+      .admin-controls input[type=search]:focus { width: 100% }
+      #choices { right: auto; left: 0 }
+      .actions { gap: 0 }
+    }
+    html[data-theme=dark] { color-scheme: dark }
+    html[data-theme=dark] body { background: #2e3033; color: #e7e9ec }
+    html[data-theme=dark] p { color: #b4bac2 }
+    html[data-theme=dark] .group { background: #26282b; border-color: #4e535a }
+    html[data-theme=dark] .group button,
+    html[data-theme=dark] .group button:hover { background: transparent; color: #8e969f }
+    html[data-theme=dark] .group button[aria-pressed=true],
+    html[data-theme=dark] .group button[aria-pressed=true]:hover {
+      background: #4a4f55; color: #f2f3f5; box-shadow: none;
+    }
+    html[data-theme=dark] button, html[data-theme=dark] input, html[data-theme=dark] select {
+      border-color: #4e535a; background: #323538; color: #e7e9ec;
+    }
+    html[data-theme=dark] button { color: #8ec8f0; background: transparent; border-color: #5d9ec8 }
+    html[data-theme=dark] button:hover { background: #3a4c5c }
+    html[data-theme=dark] .primary { background: #d5dee8; color: #1c2833; border-color: #d5dee8 }
+    html[data-theme=dark] .primary:hover { background: #c3d0de; border-color: #c3d0de }
+    html[data-theme=dark] input:not([type=checkbox]) { background: #26282b }
+    html[data-theme=dark] select { background: #26282b; border-color: #4e535a }
+    html[data-theme=dark] .admin-contents,
+    html[data-theme=dark] dialog,
+    html[data-theme=dark] .admin-controls,
+    html[data-theme=dark] .record {
+      background: #3a3d41; border-color: #4e535a; box-shadow: 0 3px 6px #00000033;
+    }
+    html[data-theme=dark] .admin-contents.is-cards { background: transparent; border: 0; box-shadow: none }
+    html[data-theme=dark] .admin-controls input:not([type=checkbox]),
+    html[data-theme=dark] .admin-controls select { border-color: #4e535a }
+    html[data-theme=dark] #clear { color: #b4bac2; background: #26282b; border-color: #4e535a }
+    html[data-theme=dark] #clear:hover { color: #e7e9ec; background: #323538 }
+    html[data-theme=dark] #columns { border-color: #4e535a; background: transparent; color: #b4bac2 }
+    html[data-theme=dark] #columns.filtered,
+    html[data-theme=dark] #columns.filtered:hover { border-color: #d5dee8; color: #e7e9ec; background: #3a4c5c }
+    html[data-theme=dark] .pager, html[data-theme=dark] .pages .icon { color: #b4bac2 }
+    html[data-theme=dark] .pages .icon:hover:not(:disabled) { background: #3a4c5c }
+    html[data-theme=dark] #page, html[data-theme=dark] #count { color: #8e969f }
+    html[data-theme=dark] #page .num, html[data-theme=dark] #count .num { color: #e7e9ec }
+    html[data-theme=dark] #choices { background: #3a3d41; border-color: #4e535a; box-shadow: 0 3px 6px #00000033 }
+    html[data-theme=dark] .column-bulk { border-bottom-color: #45494e }
+    html[data-theme=dark] .column-bulk button { color: #8ec8f0; background: #323538; border-color: #4e535a }
+    html[data-theme=dark] .column-bulk button:hover { background: #3a4c5c }
+    html[data-theme=dark] th, html[data-theme=dark] td { border-bottom-color: #45494e }
+    html[data-theme=dark] th { background: #33363a; color: #b4bac2 }
+    html[data-theme=dark] th.sortable:hover { background: #454b52 }
+    html[data-theme=dark] th.pk.sortable:hover { background: #3f5a6c }
+    html[data-theme=dark] .sort-arrows span { color: #6e767f }
+    html[data-theme=dark] .sort-arrows span.on { color: #e7e9ec }
+    html[data-theme=dark] .empty { color: #6e767f }
+    html[data-theme=dark] .hit { color: #1c2833 }
+    html[data-theme=dark] tbody tr { --row: #3a3d41; --pk: #33424d }
+    html[data-theme=dark] tbody tr:nth-child(even) { --row: #34373b; --pk: #2e3c47 }
+    html[data-theme=dark] tbody tr:hover { --row: #40464c; --pk: #3a4c5a }
+    html[data-theme=dark] tbody tr.clicked,
+    html[data-theme=dark] tbody tr.clicked:hover { --row: #2f4a5e; --pk: #35536a }
+    html[data-theme=dark] tbody tr.clicked td.seq { box-shadow: inset 3px 0 0 #6aafdf }
+    html[data-theme=dark] th.pk { background: #334555 }
+    html[data-theme=dark] th.freeze-edge::after, html[data-theme=dark] td.freeze-edge::after {
+      background: linear-gradient(to right, #00000080, #00000000);
+    }
+    html[data-theme=dark] th.action::after, html[data-theme=dark] td.action::after {
+      background: linear-gradient(to left, #00000080, #00000000);
+    }
+    html[data-theme=dark] td.key, html[data-theme=dark] .record .key { color: #8ec8f0 }
+    html[data-theme=dark] td.seq { color: #b4bac2 }
+    html[data-theme=dark] .good { color: #5dbea6 }
+    html[data-theme=dark] .warn { color: #e09a4a }
+    html[data-theme=dark] .tag.ok { color: #7dcea0; background: #1e3a2a }
+    html[data-theme=dark] .tag.bad { color: #e0b07a; background: #3a2e22 }
+    html[data-theme=dark] .actions button:hover,
+    html[data-theme=dark] td .actions button:hover,
+    html[data-theme=dark] .record .actions button:hover { background: #3a4c5c }
+    html[data-theme=dark] .record.clicked { background: #2f4a5e; border-color: #6aafdf; box-shadow: inset 3px 0 0 #6aafdf }
+    html[data-theme=dark] .record p { color: #e7e9ec }
+    html[data-theme=dark] .record dl { border-top-color: #4e535a }
+    html[data-theme=dark] .record dt { color: #8e969f }
+    html[data-theme=dark] .record dd { color: #e7e9ec }
+    html[data-theme=dark] .with-icon svg, html[data-theme=dark] .record dd svg { color: #8e969f }
+    html[data-theme=dark] dialog h3 { color: #8e969f }
+    html[data-theme=dark] dialog .form-group + .form-group { border-top-color: #4e535a }
+    html[data-theme=dark] dialog .tools { border-top-color: #4e535a }
+    html[data-theme=dark] dialog .hint, html[data-theme=dark] dialog .picker-name,
+    html[data-theme=dark] dialog .drop-note { color: #8e969f }
+    html[data-theme=dark] dialog .picker, html[data-theme=dark] dialog .drop,
+    html[data-theme=dark] dialog input:not([type=checkbox]),
+    html[data-theme=dark] dialog select, html[data-theme=dark] dialog textarea {
+      background: #26282b; border-color: #4e535a;
+    }
+    html[data-theme=dark] dialog .picker-btn { background: #323538; border-right-color: #4e535a }
+    html[data-theme=dark] dialog .drop.over { background: #2f4a5e; border-color: #6aafdf }
+    html[data-theme=dark] dialog::backdrop { background: #00000080 }
+  </style>
+</head>
+<body>
+  <article>
+    <div class="admin-title">
+      <div>
+        <h1>Material inventory</h1>
+        <p>Sample data, kept only on this page.</p>
+      </div>
+      <div class="tools">
+        <div class="group icons" role="group" aria-label="Color theme">
+          <button type="button" data-theme="light" aria-pressed="true" aria-label="Light"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2.2M12 19.8V22M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2 12h2.2M19.8 12H22M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></button>
+          <button type="button" data-theme="dark" aria-pressed="false" aria-label="Dark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3a7 7 0 1 0 11.5 11.5z"/></svg></button>
+        </div>
+        <div class="group icons" role="group" aria-label="View">
+          <button type="button" data-view="table" aria-pressed="true" aria-label="Table"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg></button>
+          <button type="button" data-view="cards" aria-pressed="false" aria-label="Cards"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h2.2M9 7h11M4 12h2.2M9 12h11M4 17h2.2M9 17h11"/></svg></button>
+        </div>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+        <button id="upload"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Upload</button>
+        <button id="download"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download</button>
+        <button id="create" class="primary" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create</button>
+      </div>
+    </div>
+    <section class="admin-controls" aria-label="Inventory filters">
+      <div class="pager">
+        <output id="count" aria-label="Current range / total records"></output>
+        <div class="pages" role="group" aria-label="Pagination">
+          <button type="button" id="prev" class="icon" aria-label="Previous page">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg>
+          </button>
+          <span id="page">1 / 1</span>
+          <button type="button" id="next" class="icon" aria-label="Next page">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="tools">
+        <input id="query" type="search" aria-label="Search materials" placeholder="Search item no., name, or location">
+        <select id="status" aria-label="Stock status">
+          <option value="">All status</option>
+          <option>In stock</option><option>Below safety stock</option><option>Out of stock</option>
+        </select>
+        <div class="columns">
+          <button id="columns" class="icon" aria-label="Choose visible columns" title="Choose visible columns" aria-controls="choices" aria-expanded="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16l-6.2 7.2V19l-3.6 1.6v-8.4L4 5z"/></svg>
+          </button>
+          <div id="choices" hidden>
+            <div class="column-bulk">
+              <button type="button" id="select-all">Select all</button>
+              <button type="button" id="select-none">Select none</button>
+            </div>
+            <div id="fields"></div>
+          </div>
+        </div>
+        <button id="clear">Reset</button>
+      </div>
+    </section>
+    <div class="admin-contents">
+      <div class="scroll" tabindex="0" role="region" aria-label="Material inventory table">
+        <table aria-label="Inventory lines">
+          <thead><tr></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="cards" hidden aria-label="Material inventory cards"></div>
+      <p id="empty" hidden>No matching materials. Adjust the filters.</p>
+      <p id="feedback" role="status"></p>
+    </div>
+  </article>
+  <dialog aria-labelledby="recordTitle">
+    <form>
+      <h2 id="recordTitle"></h2>
+      <div class="dialog-body">
+      <section class="form-group">
+        <h3>Item</h3>
+        <label>Item no.<input id="f-id" required></label>
+        <label>Item name<input id="f-name" required placeholder="Input the item name"></label>
+        <label>Category
+          <select id="f-category">
+            <option value="">Select a category</option>
+            <option>Electronic assembly</option>
+            <option>Electrical part</option>
+            <option>Structural part</option>
+            <option>Sensor</option>
+            <option>Electromechanical assembly</option>
+          </select>
+        </label>
+        <label>Unit
+          <select id="f-unit">
+            <option value="">Select a unit</option>
+            <option>pc</option>
+            <option>set</option>
+            <option>m</option>
+            <option>unit</option>
+          </select>
+        </label>
+        <label>Specification<input id="f-spec" placeholder="Input the specification"></label>
+        <label>Supplier<input id="f-supplier" placeholder="Input the supplier"></label>
+        <label class="half">Remark<textarea id="f-remark" placeholder="Input a remark"></textarea></label>
+      </section>
+      <section class="form-group">
+        <h3>Stock</h3>
+        <label>Available stock<input id="f-stock" type="number" required min="0" step="1" max="9007199254740991"></label>
+        <label>Safety stock<input id="f-limit" type="number" required min="0" step="1" max="9007199254740991"></label>
+        <label>Location<input id="f-location" placeholder="Input the location"></label>
+        <label>Warehouse
+          <select id="f-warehouse">
+            <option value="">Select a warehouse</option>
+            <option>Raw material</option>
+            <option>Line-side</option>
+            <option>Finished goods</option>
+            <option>Spare parts</option>
+          </select>
+        </label>
+        <label>Owner<input id="f-owner" placeholder="Input the owner"></label>
+        <label>Buyer<input id="f-buyer" placeholder="Input the buyer"></label>
+        <label>Last receipt<input id="f-inbound" type="date"></label>
+      </section>
+      <section class="form-group">
+        <h3>Documents</h3>
+        <label>Attachment
+          <span class="picker">
+            <span class="picker-btn">Choose file</span>
+            <input id="f-file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+            <span class="picker-name" id="f-file-name">Please select a file</span>
+          </span>
+        </label>
+        <label>Reference link (optional)<input id="f-link" type="text" placeholder="Input a document address"></label>
+        <p class="hint">Please upload a file in PDF, JPG, JPEG or PNG format.</p>
+        <label class="full">Portfolio (optional)
+          <span class="drop" id="f-drop">
+            <input id="f-drop-file" type="file">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17a4 4 0 0 1 .4-8 5 5 0 0 1 9.5-1.4A3.5 3.5 0 0 1 18 17M12 16V9m-3 3 3-3 3 3"/></svg>
+            <span><em>Click to update file</em> or drag and drop here</span>
+            <span class="drop-note" id="f-drop-note">Maximal file size: 30 MB</span>
+          </span>
+        </label>
+      </section>
+      </div>
+      <div class="tools">
+        <button type="button" id="close">Close</button>
+        <button class="primary" id="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+    const $ = selector => document.querySelector(selector);
+    const primaryKeys = new Set(['id']);
+    const personKeys = new Set(['owner', 'buyer']);
+    const dateKeys = new Set(['inbound']);
+    const icons = {
+      user: 'M12 12a3.2 3.2 0 1 0-3.2-3.2A3.2 3.2 0 0 0 12 12zM6.2 19.2a5.8 5.8 0 0 1 11.6 0',
+      calendar: 'M7 3v3M17 3v3M4.5 8h15M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z'
+    };
+    const iconFor = key => personKeys.has(key) ? icons.user : dateKeys.has(key) ? icons.calendar : '';
+    const fields = [
+      ['id', 'Item no.'], ['name', 'Item name'], ['category', 'Category'],
+      ['spec', 'Specification'], ['batch', 'Batch'], ['supplier', 'Supplier'],
+      ['location', 'Location'], ['warehouse', 'Warehouse'], ['owner', 'Owner'],
+      ['buyer', 'Buyer'], ['unit', 'Unit'], ['stock', 'Available stock'],
+      ['limit', 'Safety stock'], ['inbound', 'Last receipt'], ['status', 'Stock status'],
+      ['remark', 'Remark']
+    ];
+    const materials = [
+      ['Power control board', 'Electronic assembly'], ['Wire harness connector', 'Electrical part'], ['Aluminum housing', 'Structural part'],
+      ['Pressure sensor', 'Sensor'], ['Shielded cable', 'Electrical part'], ['Drive motor', 'Electromechanical assembly']
+    ];
+    let rows = Array.from({ length: 234 }, (_, i) => {
+      const [name, category] = materials[i % materials.length];
+      return {
+        id: `M-${1200 + i}`, name: `${name} ${100 + i}`, category,
+        spec: `${category.split(' ')[0].slice(0, 3).toUpperCase()}-${100 + i % 50}-A${i % 9}`,
+        batch: `BN-2026-${String(i % 12 + 1).padStart(2, '0')}-${1000 + i}`,
+        supplier: ['Suzhou Precision Electronics', 'Wuxi Harness Tech', 'Ningbo Structural Parts', 'Changzhou Sensing'][i % 4],
+        location: `SZH-${'ABC'[i % 3]}-${101 + i}`,
+        warehouse: ['Raw material', 'Line-side', 'Finished goods', 'Spare parts'][i % 4],
+        owner: ['Alex Chen', 'Nina Zhang', 'Leo Zhou', 'Casey Wang'][i % 4],
+        buyer: i % 7 === 3 ? '' : ['Mina Li', 'Owen Zhao', 'Quinn Sun', 'Harper Zhou'][i % 4],
+        unit: ['pc', 'set', 'm', 'unit'][i % 4],
+        stock: i % 24 === 0 ? 0 : 1 + i * 37 % 240, limit: 30 + i % 5 * 10,
+        inbound: `2026-${String(i % 12 + 1).padStart(2, '0')}-${String(i % 28 + 1).padStart(2, '0')}`,
+        remark: i % 7 === 3 ? '' : i % 5 === 0 ? 'Hold for reinspection. Do not issue.' : 'Standard stock'
+      };
+    });
+    const state = { view: 'table', sort: '', direction: 1, hidden: new Set(), page: 1, pageSize: 20, clicked: '' };
+    const collator = new Intl.Collator('en', { numeric: true });
+    const statusOf = row => row.stock === 0 ? 'Out of stock' : row.stock < row.limit ? 'Below safety stock' : 'In stock';
+    const statusTag = row => {
+      const tag = document.createElement('span');
+      tag.className = 'tag ' + (statusOf(row) === 'In stock' ? 'ok' : 'bad');
+      tag.append(paint(statusOf(row)));
+      return tag;
+    };
+    const value = (row, key) => key === 'status' ? statusOf(row) : (row[key] ?? '');
+    const blank = () => {
+      const mark = document.createElement('span');
+      mark.className = 'empty';
+      mark.textContent = '-';
+      return mark;
+    };
+    const missing = text => text == null || String(text).trim() === '';
+    const paint = text => {
+      const source = String(text);
+      const frag = document.createDocumentFragment();
+      const needle = $('#query').value.trim().toLowerCase();
+      if (!needle) {
+        frag.append(source);
+        return frag;
+      }
+      const lower = source.toLowerCase();
+      let index = 0;
+      while (index < source.length) {
+        const found = lower.indexOf(needle, index);
+        if (found < 0) break;
+        if (found > index) frag.append(source.slice(index, found));
+        const hit = document.createElement('mark');
+        hit.className = 'hit';
+        hit.textContent = source.slice(found, found + needle.length);
+        frag.append(hit);
+        index = found + needle.length;
+      }
+      frag.append(source.slice(index));
+      return frag;
+    };
+    const visibleFields = () => fields.filter(([key]) => !state.hidden.has(key));
+
+    function results() {
+      const keyword = $('#query').value.trim().toLowerCase();
+      const status = $('#status').value;
+      const matches = rows.filter(row =>
+        (!status || statusOf(row) === status) &&
+        [row.id, row.name, row.location].some(text => text.toLowerCase().includes(keyword))
+      );
+      if (state.sort) matches.sort((a, b) => {
+        const x = value(a, state.sort), y = value(b, state.sort);
+        return state.direction * (typeof x === 'number' ? x - y : collator.compare(x, y));
+      });
+      return matches;
+    }
+
+    function renderHeader() {
+      const head = $('thead tr');
+      head.replaceChildren();
+      const seq = document.createElement('th');
+      seq.className = 'key seq';
+      seq.scope = 'col';
+      seq.textContent = 'No.';
+      head.append(seq);
+      for (const [key, label] of visibleFields()) {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        th.classList.add('sortable');
+        th.dataset.sort = key;
+        th.tabIndex = 0;
+        if (primaryKeys.has(key)) th.classList.add('key', 'pk');
+        if (['stock','limit'].includes(key)) th.classList.add('numeric');
+        const sort = document.createElement('div');
+        sort.className = 'sort';
+        const name = document.createElement('span');
+        name.textContent = label;
+        const arrows = document.createElement('span');
+        arrows.className = 'sort-arrows';
+        arrows.setAttribute('aria-hidden', 'true');
+        for (const [dir, path] of [
+          [1, 'M1 5 5 1 9 5'],
+          [-1, 'M1 1 5 5 9 1']
+        ]) {
+          const mark = document.createElement('span');
+          mark.dataset.dir = String(dir);
+          mark.innerHTML = `<svg viewBox="0 0 10 6"><path d="${path}"/></svg>`;
+          arrows.append(mark);
+        }
+        th.onclick = () => {
+          if (state.sort !== key) { state.sort = key; state.direction = 1; }
+          else if (state.direction === 1) state.direction = -1;
+          else state.sort = '';
+          renderRows(true, true);
+        };
+        th.onkeydown = event => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          th.click();
+        };
+        sort.append(name, arrows);
+        th.append(sort);
+        head.append(th);
+      }
+      const action = document.createElement('th');
+      action.className = 'action';
+      action.scope = 'col';
+      action.textContent = 'Actions';
+      head.append(action);
+    }
+
+    function actionButtons(row) {
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      for (const [label, path] of [
+        ['View', 'M2 12Q12-3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
+        ['Edit', 'M4 16L16 4l4 4L8 20H4ZM14 6l4 4']
+      ]) {
+        const button = document.createElement('button');
+        button.title = `${label} ${row.id}`;
+        button.setAttribute('aria-label', button.title);
+        button.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg>`;
+        button.onclick = () => openRecord(row, label === 'Edit');
+        actions.append(button);
+      }
+      return actions;
+    }
+
+    function renderRows(resetScroll = true, resetPage = false) {
+      const matches = results();
+      if (resetPage) state.page = 1;
+      const pages = Math.max(1, Math.ceil(matches.length / state.pageSize));
+      state.page = Math.min(Math.max(state.page, 1), pages);
+      const start = (state.page - 1) * state.pageSize;
+      const pageRows = matches.slice(start, start + state.pageSize);
+      const cards = state.view === 'cards';
+      const total = rows.length;
+      const paged = Boolean($('.pages'));
+      const shown = paged ? matches.length : total;
+      const range = !matches.length ? '0'
+        : paged ? `${start + 1}-${start + pageRows.length}`
+        : String(matches.length);
+      $('#count').replaceChildren();
+      for (const [text, num] of [['Showing ', false], [range, true], [' of ', false], [String(shown), true]]) {
+        const span = document.createElement('span');
+        if (num) span.className = 'num';
+        span.textContent = text;
+        $('#count').append(span);
+      }
+      $('#page').replaceChildren();
+      for (const [text, num] of [[String(matches.length ? state.page : 0), true], [' / ', false], [String(matches.length ? pages : 0), false]]) {
+        const span = document.createElement('span');
+        if (num) span.className = 'num';
+        span.textContent = text;
+        $('#page').append(span);
+      }
+      $('#prev').disabled = state.page <= 1 || !matches.length;
+      $('#next').disabled = state.page >= pages || !matches.length;
+      $('#empty').hidden = matches.length > 0;
+      $('#download').disabled = matches.length === 0;
+      $('#feedback').textContent = '';
+      $('.scroll').hidden = cards;
+      $('.cards').hidden = !cards;
+      $('.admin-contents').classList.toggle('is-cards', cards);
+      for (const th of document.querySelectorAll('th.sortable')) {
+        const active = th.dataset.sort === state.sort;
+        if (!active) th.removeAttribute('aria-sort');
+        else th.setAttribute('aria-sort', state.direction === 1 ? 'ascending' : 'descending');
+        for (const mark of th.querySelectorAll('[data-dir]')) {
+          mark.classList.toggle('on', active && Number(mark.dataset.dir) === state.direction);
+        }
+      }
+      const columns = visibleFields();
+      const body = document.createDocumentFragment();
+      const board = document.createDocumentFragment();
+      pageRows.forEach((row, index) => {
+        const number = start + index + 1;
+        const tr = document.createElement('tr');
+        tr.dataset.id = row.id;
+        tr.classList.toggle('clicked', state.clicked === row.id);
+        tr.setAttribute('aria-selected', String(state.clicked === row.id));
+        tr.onclick = () => selectRow(row.id);
+        const seq = tr.insertCell();
+        seq.className = 'key seq';
+        seq.textContent = String(number);
+        for (const [key] of columns) {
+          const cell = tr.insertCell();
+          const text = value(row, key);
+          const icon = !missing(text) && iconFor(key);
+          if (missing(text)) cell.append(blank());
+          else if (key === 'status') cell.append(statusTag(row));
+          else if (icon) {
+            const wrap = document.createElement('span');
+            wrap.className = 'with-icon';
+            wrap.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icon}"/></svg>`;
+            const span = document.createElement('span');
+            span.append(paint(text));
+            wrap.append(span);
+            cell.append(wrap);
+          } else cell.append(paint(text));
+          if (primaryKeys.has(key)) cell.className = 'key pk';
+          if (['stock','limit'].includes(key)) cell.classList.add('numeric');
+          if (key === 'stock') cell.classList.add(statusOf(row) === 'In stock' ? 'good' : 'warn');
+        }
+        const cell = tr.insertCell();
+        cell.className = 'action';
+        cell.append(actionButtons(row));
+        body.append(tr);
+
+        const card = document.createElement('article');
+        card.className = 'record';
+        card.dataset.id = row.id;
+        card.classList.toggle('clicked', state.clicked === row.id);
+        card.setAttribute('aria-selected', String(state.clicked === row.id));
+        card.onclick = () => selectRow(row.id);
+        const head = document.createElement('header');
+        const basic = document.createElement('div');
+        basic.className = 'basic';
+        const title = document.createElement('strong');
+        title.className = 'key';
+        title.append(paint(row.id));
+        basic.append(title);
+        if (!state.hidden.has('name')) {
+          const name = document.createElement('p');
+          name.append(paint(row.name));
+          basic.append(name);
+        }
+        head.append(basic, actionButtons(row));
+        card.append(head);
+        const highlights = [
+          ['category', 'Category'],
+          ['supplier', 'Supplier'],
+          ['owner', 'Owner'],
+          ['buyer', 'Buyer'],
+          ['inbound', 'Last receipt'],
+          ['status', 'Stock status']
+        ];
+        const list = document.createElement('dl');
+        for (const [key, label] of highlights) {
+          if (state.hidden.has(key)) continue;
+          const item = document.createElement('div');
+          const dt = document.createElement('dt');
+          const mark = document.createElement('span');
+          mark.className = 'mark';
+          mark.setAttribute('aria-hidden', 'true');
+          const icon = iconFor(key);
+          if (icon) mark.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24"><path d="${icon}"/></svg>`);
+          else {
+            const dot = document.createElement('span');
+            dot.className = 'dot';
+            mark.append(dot);
+          }
+          dt.append(mark);
+          const field = document.createElement('span');
+          field.className = 'label';
+          field.textContent = label;
+          dt.append(field);
+          const dd = document.createElement('dd');
+          const textValue = value(row, key);
+          if (missing(textValue)) dd.append(blank());
+          else if (key === 'status') dd.append(statusTag(row));
+          else {
+            const text = document.createElement('span');
+            text.append(paint(textValue));
+            dd.append(text);
+          }
+          item.append(dt, dd);
+          list.append(item);
+        }
+        if (list.childElementCount) card.append(list);
+        board.append(card);
+      });
+      $('tbody').replaceChildren(body);
+      $('.cards').replaceChildren(board);
+      pinLeft();
+      if (resetScroll) (cards ? $('.cards') : $('.scroll')).scrollTop = 0;
+    }
+
+    function selectRow(id) {
+      state.clicked = id;
+      document.querySelectorAll('tbody tr, .record').forEach(item => {
+        const on = item.dataset.id === id;
+        item.classList.toggle('clicked', on);
+        item.setAttribute('aria-selected', String(on));
+      });
+    }
+
+    const nameFile = (input, target, empty) => {
+      target.textContent = input.files?.[0]?.name || empty;
+    };
+    $('#f-file').onchange = () => nameFile($('#f-file'), $('#f-file-name'), 'Please select a file');
+    $('#f-drop').ondragover = event => {
+      if ($('form').dataset.locked) return;
+      event.preventDefault();
+      $('#f-drop').classList.add('over');
+    };
+    $('#f-drop').ondragleave = () => $('#f-drop').classList.remove('over');
+    $('#f-drop').ondrop = event => {
+      event.preventDefault();
+      $('#f-drop').classList.remove('over');
+      if ($('form').dataset.locked) return;
+      const file = event.dataTransfer?.files?.[0];
+      if (!file) return;
+      $('#f-drop-note').textContent = file.name;
+    };
+    $('#f-drop-file').onchange = () => nameFile($('#f-drop-file'), $('#f-drop-note'), 'Maximal file size: 30 MB');
+
+    function openRecord(row, edit) {
+      const creating = !row;
+      const writable = creating || edit;
+      $('#recordTitle').textContent = creating ? 'Create' : `${row.id} · ${row.name}`;
+      const values = creating ? {} : row;
+      for (const [id, key] of [
+        ['#f-id', 'id'], ['#f-name', 'name'], ['#f-category', 'category'], ['#f-unit', 'unit'],
+        ['#f-spec', 'spec'], ['#f-supplier', 'supplier'], ['#f-remark', 'remark'],
+        ['#f-stock', 'stock'], ['#f-limit', 'limit'], ['#f-location', 'location'],
+        ['#f-warehouse', 'warehouse'], ['#f-owner', 'owner'], ['#f-buyer', 'buyer'],
+        ['#f-inbound', 'inbound']
+      ]) $(id).value = creating ? '' : values[key] ?? '';
+      $('#f-link').value = '';
+      $('#f-file').value = '';
+      $('#f-drop-file').value = '';
+      $('#f-file-name').textContent = 'Please select a file';
+      $('#f-drop-note').textContent = 'Maximal file size: 30 MB';
+      $('#f-drop').classList.remove('over');
+      $('form').toggleAttribute('data-locked', !writable);
+      for (const field of $('form').querySelectorAll('input, select, textarea')) {
+        const lockId = field.id === 'f-id' && !creating;
+        if (field.tagName === 'SELECT' || field.type === 'file') field.disabled = !writable || lockId;
+        else field.readOnly = !writable || lockId;
+      }
+      $('#save').hidden = !writable;
+      $('form').onsubmit = event => {
+        event.preventDefault();
+        if (!writable) return;
+        if (!creating) {
+          row.name = $('#f-name').value.trim();
+          row.category = $('#f-category').value;
+          row.unit = $('#f-unit').value;
+          row.spec = $('#f-spec').value.trim();
+          row.supplier = $('#f-supplier').value.trim();
+          row.remark = $('#f-remark').value.trim();
+          row.stock = $('#f-stock').valueAsNumber;
+          row.limit = $('#f-limit').valueAsNumber;
+          row.location = $('#f-location').value.trim();
+          row.warehouse = $('#f-warehouse').value;
+          row.owner = $('#f-owner').value.trim();
+          row.buyer = $('#f-buyer').value.trim();
+          row.inbound = $('#f-inbound').value;
+        }
+        $('dialog').close();
+        if (creating) {
+          $('#feedback').textContent = 'Create closed. This sample does not add a record.';
+          return;
+        }
+        renderRows(false);
+        $('#feedback').textContent = `${row.id} updated.`;
+      };
+      $('dialog').showModal();
+    }
+    $('#close').onclick = () => $('dialog').close();
+    $('#create').onclick = () => openRecord(null, true);
+
+    function pinLeft() {
+      if ($('.scroll').hidden) return;
+      const heads = [...document.querySelectorAll('thead th.key')];
+      let offset = 0;
+      heads.forEach((th, index) => {
+        const nth = th.cellIndex + 1;
+        const edge = index === heads.length - 1;
+        document.querySelectorAll(`thead th:nth-child(${nth}), tbody td:nth-child(${nth})`).forEach(cell => {
+          cell.style.left = `${offset}px`;
+          cell.classList.toggle('freeze-edge', edge);
+        });
+        offset += th.offsetWidth;
+      });
+    }
+    window.addEventListener('resize', pinLeft);
+
+    function markColumns() {
+      const filtered = state.hidden.size > 0;
+      $('#columns').classList.toggle('filtered', filtered);
+      $('#columns').setAttribute('aria-pressed', String(filtered));
+    }
+    function toggleColumns(open) {
+      $('#choices').hidden = !open;
+      $('#columns').setAttribute('aria-expanded', String(open));
+    }
+    $('#columns').onclick = () => toggleColumns($('#choices').hidden);
+    document.addEventListener('click', e => { if (!e.target.closest('.columns')) toggleColumns(false) });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !$('#choices').hidden) {
+        toggleColumns(false);
+        $('#columns').focus();
+      }
+    });
+    for (const [key, name] of fields.slice(1)) {
+      const label = document.createElement('label');
+      label.className = 'choice';
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.checked = true;
+      box.onchange = () => {
+        if (box.checked) state.hidden.delete(key);
+        else state.hidden.add(key);
+        if (state.hidden.has(state.sort)) state.sort = '';
+        markColumns();
+        renderHeader();
+        renderRows(false);
+      };
+      label.append(box, name);
+      $('#fields').append(label);
+    }
+    function setOptionalColumns(visible) {
+      const optional = fields.slice(1).map(([key]) => key);
+      state.hidden = visible ? new Set() : new Set(optional);
+      document.querySelectorAll('#fields input').forEach(box => { box.checked = visible; });
+      if (state.hidden.has(state.sort)) state.sort = '';
+      markColumns();
+      renderHeader();
+      renderRows(false);
+    }
+    $('#select-all').onclick = () => setOptionalColumns(true);
+    $('#select-none').onclick = () => setOptionalColumns(false);
+    $('#query').oninput = $('#status').onchange = () => renderRows(true, true);
+    $('#clear').onclick = () => {
+      $('#query').value = $('#status').value = '';
+      renderRows(true, true);
+    };
+    $('#prev').onclick = () => { state.page -= 1; renderRows(); };
+    $('#next').onclick = () => { state.page += 1; renderRows(); };
+    const modes = document.querySelectorAll('[data-view]');
+    modes.forEach(button => button.onclick = () => {
+      modes.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      state.view = button.dataset.view;
+      renderRows(false);
+    });
+    const themes = document.querySelectorAll('[data-theme]');
+    const applyTheme = theme => {
+      document.documentElement.dataset.theme = theme;
+      themes.forEach(item => item.setAttribute('aria-pressed', String(item.dataset.theme === theme)));
+    };
+    themes.forEach(button => button.onclick = () => applyTheme(button.dataset.theme));
+
+    $('#download').onclick = () => {
+      const data = results();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      link.download = 'inventory.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      $('#feedback').textContent = `Downloaded a JSON file with ${data.length} records.`;
+    };
+    $('#upload').onclick = () => $('#file').click();
+    $('#file').onchange = async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      event.target.value = '';
+      try {
+        const data = JSON.parse(await file.text());
+        const valid = Array.isArray(data) && data.length && data.every(row => row &&
+          ['id','name','category','location','owner'].every(key => typeof row[key] === 'string' && row[key].trim()) &&
+          ['stock','limit'].every(key => Number.isSafeInteger(row[key]) && row[key] >= 0)
+        );
+        if (!valid || new Set(data.map(row => row.id)).size !== data.length) throw new Error();
+        if (!confirm(`Replace this page with ${data.length} records?`)) return;
+        rows = data;
+        renderRows(true, true);
+        $('#feedback').textContent = `Loaded ${rows.length} records.`;
+      } catch {
+        $('#feedback').textContent = 'Not loaded. Use a non-empty JSON array like the download, with unique item numbers and non-negative integer stock.';
+      }
+    };
+    renderHeader();
+    renderRows();
+  </script>
+</body>
+</html>
