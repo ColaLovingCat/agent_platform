@@ -1,0 +1,19 @@
+---
+description: 编写 apps/web 前端时，不要自行安装依赖或启动开发服务。缺包时列出包名；需要 pnpm dev 或跑测试时先询问。
+globs: apps/web/**
+alwaysApply: false
+---
+
+# 前端依赖与开发服务
+
+编写或修改 `apps/web` 时遵守：
+
+- 不要执行 `pnpm install`、`pnpm add`、`pnpm update`。缺包时停下来，告诉用户需要安装哪些包。
+- 不要执行 `pnpm dev`，也不要另起进程启动前端开发服务。
+- 需要跑测试，或某项检查必须先有开发服务时，先询问。用户同意之前不要执行。
+
+缺包时按这个格式说明：
+
+- 包：`包名`
+- 原因：一句话
+- 命令：在 `apps/web` 下执行的完整 `pnpm` 命令

@@ -1,0 +1,33 @@
+---
+description: 后端建表或修改表结构时，维护 Database/tables.sql 的完整建表脚本，并在 Database/migrates 新增一次性的 migrate_***.sql。用户提到 SQL、建表、改表、表结构、迁移、MSSQL、SQL Server 时使用。
+alwaysApply: false
+---
+
+# MSSQL 表结构
+
+后端遇到创建或更新表结构时：
+
+1. 在仓库里寻找 `Database` 目录。没有则在仓库根创建。
+2. 方言使用 Microsoft SQL Server（T-SQL）。
+
+两个文件分工：
+
+- `Database/tables.sql`：从零建库所需的完整语句。每张表保留当前完整的 `CREATE TABLE`（含约束、索引）。改表时同步改这里，使新库直接得到最新结构。
+- `Database/migrates/migrate_YYYYMMDD_<短名>.sql`：只写这一次变更（`ALTER`、补建表、补索引）。一次变更一个新文件，用过即止。不修改已经存在的 migrate 文件，也不把全量建表脚本抄进 migrate。
+
+示例：给 `dbo.users` 增加 `email`。
+
+`tables.sql` 中该表改为：
+
+```sql
+CREATE TABLE dbo.users (
+    id    INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    email NVARCHAR(256) NULL
+);
+```
+
+同时新建 `Database/migrates/migrate_20261217_users_add_email.sql`：
+
+```sql
+ALTER TABLE dbo.users ADD email NVARCHAR(256) NULL;
+```
