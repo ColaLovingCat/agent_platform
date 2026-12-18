@@ -1,0 +1,17 @@
+---
+description: 设计或修改 REST 接口时只用 GET 和 POST。创建和更新用 /save 或 /create、/update，删除用 /delete，列表用 /getlist，详情用 /getinfos。不用 PATCH、PUT、DELETE。用户提到接口方法、REST、Restful、更新或删除接口时使用。
+alwaysApply: false
+---
+
+# REST 只用 GET 和 POST
+
+新增或修改 REST 接口时，路径以 `/api/` 开头，资源名在前，动作在最后一段。不新增 PATCH、PUT、DELETE，也不把 id 放进路径。
+
+以用户资源为例：
+
+- 创建和更新：`POST /api/users/save`，请求体 `{id, name, ...}`。也可以拆成 `POST /api/users/create` 与 `POST /api/users/update`。
+- 删除：`POST /api/users/delete`，请求体 `{id}`。
+- 列表：`POST /api/users/getlist`，请求体 `{name, sort, size, index, ...}`。也可以 `GET /api/users/getlist?size=&index=`。
+- 详情：`GET /api/users/getinfos?id=`。
+
+不用 `PATCH /api/users/{id}`、`PUT /api/users/{id}` 或 `DELETE /api/users/{id}`。

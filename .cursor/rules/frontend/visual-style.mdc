@@ -1,0 +1,11 @@
+---
+description: 编写 <front_root> 前端页面、组件或样式时，先读 UI 设计技能并按它执行。数据管理页再读管理页技能。用户提到页面外观、视觉风格、Modern Enterprise SaaS、主数据或业务台账时使用。
+globs: apps/web/**
+alwaysApply: false
+---
+
+# 视觉风格
+
+编写或修改 `<front_root>` 的页面、组件和样式前，先读 @.cursor/skills/ui-design/SKILL.md，并按该文件执行。
+
+编写或修改数据管理页（主数据、配置、业务台账的列表）前，先读 @.cursor/skills/admin-page/SKILL.md，并按该文件执行。

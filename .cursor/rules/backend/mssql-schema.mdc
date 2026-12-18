@@ -5,7 +5,7 @@ alwaysApply: false
 
 # MSSQL 表结构
 
-后端遇到创建或更新表结构时：
+后端遇到创建或更新表结构时，同一次改动里更新表结构脚本，不要只改业务代码。
 
 1. 在仓库里寻找 `Database` 目录。没有则在仓库根创建。
 2. 方言使用 Microsoft SQL Server（T-SQL）。

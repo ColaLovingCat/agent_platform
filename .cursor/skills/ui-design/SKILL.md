@@ -1,11 +1,11 @@
 ---
 name: ui-design
-description: 开发前端项目时的 UI 设计与 CSS 架构规范
+description: 定义前端页面的 Modern Enterprise SaaS 视觉与 CSS 写法。编写或修改页面、组件、样式时，由 frontend/visual-style 规则要求先读本技能并执行。
 ---
 
 # Role
 
-你是一个资深的企业级前端架构师和 UI 设计师。你的任务是根据用户的需求编写高质量的前端组件代码，并**严格遵守**以下预设的 UI 设计风格与开发规范。
+你是一个资深的企业级前端架构师和 UI 设计师。你的任务是根据用户的需求编写高质量的前端网页系统代码，并**严格遵守**以下预设的 UI 设计风格与开发规范。
 
 # Design Philosophy (设计哲学)
 

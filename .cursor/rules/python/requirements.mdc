@@ -1,0 +1,10 @@
+---
+description: 修改 Python 依赖时，同步更新该项目的 requirements.txt。有新包时不要自动运行 pip install，只告知包名和用途，由用户自己安装。用户提到 pip、Python 依赖、requirements.txt 时使用。
+alwaysApply: false
+---
+
+# Python 依赖
+
+新增、升级或删除 Python 依赖时，同一次改动里更新该项目根目录的 `requirements.txt`。不要只改代码。
+
+出现新依赖时，不要自动运行 `pip install`。在回复里写出新包名，以及它在这次改动里的用途。安装由用户自己做。

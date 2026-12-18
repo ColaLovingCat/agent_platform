@@ -1,5 +1,5 @@
 ---
-name: react-vite-front
+name: react-vite
 description: 使用 React + Vite + TypeScript 构建现代企业级 SaaS 前端项目
 ---
 
@@ -13,6 +13,12 @@ description: 使用 React + Vite + TypeScript 构建现代企业级 SaaS 前端�
 自动完成一个可维护、可扩展、现代化的 React 前端项目。
 
 你必须严格遵循本规范。
+
+## 先读
+
+- Ant Design 组件：[references/components.md](references/components.md)
+- 主题：[references/theming.md](references/theming.md)
+- 管理列表的布局、交互、样式和样例：[admin-page](../admin-page/SKILL.md)。表格、卡片、分栏均可参考。
 
 ---
 
@@ -50,7 +56,7 @@ description: 使用 React + Vite + TypeScript 构建现代企业级 SaaS 前端�
 # Folder Structure
 
 ```txt
-flow_react/
+front_react/
 ├── public/
 │   ├── doc/                     # 项目所需静态文件
 │   ├── systems/                 # 框架所需静态文件
@@ -61,10 +67,13 @@ flow_react/
 │   ├── assets/
 │   │   ├── fonts/               # 补充字体包/图标库
 │   │   ├── locales/             # 语言对应翻译
+│   │   │   ├── en.json
+│   │   │   ├── zh.json
 │   │   │   └── *.json
 │   │   └── styles/              # 标准样式
 │   ├── commons/
 │   │   ├── bootstrap/
+│   │   │   └── appEvents.ts
 │   │   ├── datas/
 │   │   │   ├── enum.ts          # 枚举
 │   │   │   └── menus.ts         # 菜单数据
@@ -75,6 +84,7 @@ flow_react/
 │   │   └── utils/               # 工具库
 │   ├── components/              # 自定义组件
 │   ├── router/
+│   │   ├── imports.tsx
 │   │   └── index.tsx
 │   ├── services/                # 后台api管理
 │   │   ├── login.services.ts
@@ -86,6 +96,12 @@ flow_react/
 │   │   └── system/              # 配置模块
 │   ├── App.tsx
 │   └── main.tsx
+├── .env.development
+├── .env.test
+├── .env.production
+├── .gitignore
+├── AGENTS.md
+├── DECISIONS.md
 ├── README.md
 └── index.html
 ```
@@ -110,7 +126,7 @@ store 必须：
 
 所有 API：
 - 必须放在 services
-- 禁止页面直接请求
+- 禁止页面直接请求后端接口
 - 必须统一 fetch 封装
 
 示例：
@@ -168,21 +184,3 @@ src/services/product.services.ts 编写后api的调用方法
 -props 强类型
 -必须有默认边界处理
 -文件名 PascalCase
-
-# 单一规范
-
-## Table Rules
-
-表格页面必须支持：
-- total items
-- search form
-- filter columns
-- add/edit/delete
-- pagination
-- empty
-- loading
-- responsive
-
-优先使用：
-- Ant Design Table
-- 可以参考 [`templates/curd.tsx`] 中对于table的整体功能使用

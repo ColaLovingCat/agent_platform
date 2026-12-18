@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Data admin</title>
+  <title>Records table</title>
   <style>
     * { box-sizing: border-box }
     [hidden] { display: none !important }
@@ -52,7 +52,7 @@
       min-width: 0; background: white; border: 1px solid #dbe4ed; border-radius: 10px;
       box-shadow: 0 3px 6px #16375505;
     }
-    .admin-contents { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden }
+    .admin-contents { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden }
     dialog { padding: 0 }
     .admin-controls {
       display: flex; flex-direction: row; align-items: center; justify-content: space-between;
@@ -157,6 +157,8 @@
     .actions button { width: 30px; height: 30px; padding: 0; border-radius: 8px; border-color: #bdd1e0 }
     td .actions button { border: 0; background: transparent }
     .actions button:hover { background: #edf6ff }
+    .actions button.danger { color: #c42b2b }
+    .actions button.danger:hover { color: #c42b2b; background: #fdecea }
     .cards {
       flex: 1; min-height: 0; display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -195,7 +197,17 @@
     .with-icon svg, .record dd svg { width: 14px; height: 14px; color: #668096; }
     .admin-contents.is-cards { background: transparent; border: 0; box-shadow: none; overflow: hidden }
     #feedback:empty { display: none }
-    #empty { text-align: center; padding: 24px }
+    #empty, .admin-loading {
+      position: absolute; z-index: 4; left: 0; right: 0; bottom: 0;
+      display: grid; place-items: center; margin: 0; padding: 24px;
+    }
+    #empty { color: #8a8a8a; text-align: center; pointer-events: none }
+    .admin-loading { background: rgb(255 255 255 / 60%) }
+    .admin-loading::after {
+      content: ""; width: 18px; height: 18px; border: 2px solid #d7e6f2;
+      border-top-color: #0068a9; border-radius: 50%; animation: admin-spin .7s linear infinite;
+    }
+    @keyframes admin-spin { to { transform: rotate(360deg) } }
     dialog { color: inherit; width: min(860px, 94vw); max-height: calc(100vh - 40px); overflow: hidden }
     dialog[open] { display: flex; flex-direction: column }
     dialog form { display: flex; flex-direction: column; min-height: 0; max-height: 100%; overflow: hidden }
@@ -337,6 +349,9 @@
     html[data-theme=dark] .actions button:hover,
     html[data-theme=dark] td .actions button:hover,
     html[data-theme=dark] .record .actions button:hover { background: #3a4c5c }
+    html[data-theme=dark] .actions button.danger,
+    html[data-theme=dark] .actions button.danger:hover { color: #ff8a80 }
+    html[data-theme=dark] .actions button.danger:hover { background: #5a3030 }
     html[data-theme=dark] .record.clicked { background: #2f4a5e; border-color: #6aafdf; box-shadow: inset 3px 0 0 #6aafdf }
     html[data-theme=dark] .record p { color: #e7e9ec }
     html[data-theme=dark] .record dl { border-top-color: #4e535a }
@@ -356,6 +371,9 @@
     html[data-theme=dark] dialog .picker-btn { background: #323538; border-right-color: #4e535a }
     html[data-theme=dark] dialog .drop.over { background: #2f4a5e; border-color: #6aafdf }
     html[data-theme=dark] dialog::backdrop { background: #00000080 }
+    html[data-theme=dark] #empty { color: #8e969f }
+    html[data-theme=dark] .admin-loading { background: rgb(58 61 65 / 72%) }
+    html[data-theme=dark] .admin-loading::after { border-color: #4e535a; border-top-color: #6aafdf }
   </style>
 </head>
 <body>
@@ -370,13 +388,10 @@
           <button type="button" data-theme="light" aria-pressed="true" aria-label="Light"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2.2M12 19.8V22M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2 12h2.2M19.8 12H22M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></button>
           <button type="button" data-theme="dark" aria-pressed="false" aria-label="Dark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 14.5A8.5 8.5 0 0 1 9.5 3a7 7 0 1 0 11.5 11.5z"/></svg></button>
         </div>
-        <div class="group icons" role="group" aria-label="View">
-          <button type="button" data-view="table" aria-pressed="true" aria-label="Table"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg></button>
-          <button type="button" data-view="cards" aria-pressed="false" aria-label="Cards"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h2.2M9 7h11M4 12h2.2M9 12h11M4 17h2.2M9 17h11"/></svg></button>
-        </div>
         <input type="file" id="file" accept=".json,application/json" hidden>
-        <button id="upload"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Upload</button>
-        <button id="download"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download</button>
+        <button id="upload" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Upload</button>
+        <button id="download" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download</button>
+        <button id="wipe" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>Clear</button>
         <button id="create" class="primary" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create</button>
       </div>
     </div>
@@ -421,8 +436,8 @@
           <tbody></tbody>
         </table>
       </div>
-      <div class="cards" hidden aria-label="Material inventory cards"></div>
-      <p id="empty" hidden>No matching materials. Adjust the filters.</p>
+      <p id="empty" hidden>No records yet.</p>
+      <div id="loading" class="admin-loading" role="status" aria-label="Loading"></div>
       <p id="feedback" role="status"></p>
     </div>
   </article>
@@ -524,7 +539,7 @@
       ['Power control board', 'Electronic assembly'], ['Wire harness connector', 'Electrical part'], ['Aluminum housing', 'Structural part'],
       ['Pressure sensor', 'Sensor'], ['Shielded cable', 'Electrical part'], ['Drive motor', 'Electromechanical assembly']
     ];
-    let rows = Array.from({ length: 234 }, (_, i) => {
+    const sampleRows = () => Array.from({ length: 234 }, (_, i) => {
       const [name, category] = materials[i % materials.length];
       return {
         id: `M-${1200 + i}`, name: `${name} ${100 + i}`, category,
@@ -541,7 +556,8 @@
         remark: i % 7 === 3 ? '' : i % 5 === 0 ? 'Hold for reinspection. Do not issue.' : 'Standard stock'
       };
     });
-    const state = { view: 'table', sort: '', direction: 1, hidden: new Set(), page: 1, pageSize: 20, clicked: '' };
+    let rows = [];
+    const state = { view: 'table', sort: '', direction: 1, hidden: new Set(), page: 1, pageSize: 20, clicked: '', loading: true };
     const collator = new Intl.Collator('en', { numeric: true });
     const statusOf = row => row.stock === 0 ? 'Out of stock' : row.stock < row.limit ? 'Below safety stock' : 'In stock';
     const statusTag = row => {
@@ -598,7 +614,8 @@
     }
 
     function renderHeader() {
-      const head = $('thead tr');
+      const head = document.querySelector('thead tr');
+      if (!head) return;
       head.replaceChildren();
       const seq = document.createElement('th');
       seq.className = 'key seq';
@@ -654,28 +671,69 @@
     function actionButtons(row) {
       const actions = document.createElement('div');
       actions.className = 'actions';
-      for (const [label, path] of [
-        ['View', 'M2 12Q12-3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
-        ['Edit', 'M4 16L16 4l4 4L8 20H4ZM14 6l4 4']
+      for (const [label, path, danger] of [
+        ['View', 'M2 12Q12-3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0', false],
+        ['Edit', 'M4 16L16 4l4 4L8 20H4ZM14 6l4 4', false],
+        ['Delete', 'M9 3h6M4 7h16M6 7l1 13h10l1-13M10 11v6M14 11v6', true]
       ]) {
         const button = document.createElement('button');
+        button.type = 'button';
         button.title = `${label} ${row.id}`;
         button.setAttribute('aria-label', button.title);
+        if (danger) button.classList.add('danger');
         button.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg>`;
-        button.onclick = () => openRecord(row, label === 'Edit');
+        button.onclick = event => {
+          if (!danger) {
+            openRecord(row, label === 'Edit');
+            return;
+          }
+          event.stopPropagation();
+          selectRow(row.id);
+          if (!confirm(`Delete ${row.id}?`)) return;
+          rows = rows.filter(item => item.id !== row.id);
+          if (state.clicked === row.id) state.clicked = '';
+          renderRows(false);
+          $('#feedback').textContent = `${row.id} deleted.`;
+        };
         actions.append(button);
       }
       return actions;
     }
 
+    function placeOverlay(element) {
+      const head = document.querySelector('thead tr');
+      const height = head ? head.getBoundingClientRect().height : 0;
+      element.style.top = `${height}px`;
+    }
+
     function renderRows(resetScroll = true, resetPage = false) {
+      const scroll = document.querySelector('.scroll');
+      const cardRoot = document.querySelector('.cards');
+      const cards = !scroll;
+      if (scroll) scroll.hidden = cards;
+      if (cardRoot) cardRoot.hidden = !cards;
+      $('.admin-contents').classList.toggle('is-cards', cards);
+      $('#wipe').disabled = state.loading;
+      if (state.loading) {
+        $('#loading').hidden = false;
+        $('#empty').hidden = true;
+        $('#count').replaceChildren();
+        $('#page').replaceChildren();
+        $('#prev').disabled = true;
+        $('#next').disabled = true;
+        $('#download').disabled = true;
+        document.querySelector('tbody')?.replaceChildren();
+        cardRoot?.replaceChildren();
+        placeOverlay($('#loading'));
+        return;
+      }
+      $('#loading').hidden = true;
       const matches = results();
       if (resetPage) state.page = 1;
       const pages = Math.max(1, Math.ceil(matches.length / state.pageSize));
       state.page = Math.min(Math.max(state.page, 1), pages);
       const start = (state.page - 1) * state.pageSize;
       const pageRows = matches.slice(start, start + state.pageSize);
-      const cards = state.view === 'cards';
       const total = rows.length;
       const paged = Boolean($('.pages'));
       const shown = paged ? matches.length : total;
@@ -698,11 +756,15 @@
       }
       $('#prev').disabled = state.page <= 1 || !matches.length;
       $('#next').disabled = state.page >= pages || !matches.length;
+      $('#empty').textContent = rows.length
+        ? 'No matching materials. Adjust the filters.'
+        : 'No records yet.';
       $('#empty').hidden = matches.length > 0;
+      if (!$('#empty').hidden) placeOverlay($('#empty'));
       $('#download').disabled = matches.length === 0;
       $('#feedback').textContent = '';
-      $('.scroll').hidden = cards;
-      $('.cards').hidden = !cards;
+      if (scroll) scroll.hidden = cards;
+      if (cardRoot) cardRoot.hidden = !cards;
       $('.admin-contents').classList.toggle('is-cards', cards);
       for (const th of document.querySelectorAll('th.sortable')) {
         const active = th.dataset.sort === state.sort;
@@ -812,10 +874,10 @@
         if (list.childElementCount) card.append(list);
         board.append(card);
       });
-      $('tbody').replaceChildren(body);
-      $('.cards').replaceChildren(board);
+      document.querySelector('tbody')?.replaceChildren(body);
+      cardRoot?.replaceChildren(board);
       pinLeft();
-      if (resetScroll) (cards ? $('.cards') : $('.scroll')).scrollTop = 0;
+      if (resetScroll) (cards ? cardRoot : scroll).scrollTop = 0;
     }
 
     function selectRow(id) {
@@ -904,7 +966,8 @@
     $('#create').onclick = () => openRecord(null, true);
 
     function pinLeft() {
-      if ($('.scroll').hidden) return;
+      const scroll = document.querySelector('.scroll');
+      if (!scroll || scroll.hidden) return;
       const heads = [...document.querySelectorAll('thead th.key')];
       let offset = 0;
       heads.forEach((th, index) => {
@@ -969,14 +1032,14 @@
       $('#query').value = $('#status').value = '';
       renderRows(true, true);
     };
+    $('#wipe').onclick = () => {
+      if (state.loading) return;
+      rows = [];
+      state.clicked = '';
+      renderRows(true, true);
+    };
     $('#prev').onclick = () => { state.page -= 1; renderRows(); };
     $('#next').onclick = () => { state.page += 1; renderRows(); };
-    const modes = document.querySelectorAll('[data-view]');
-    modes.forEach(button => button.onclick = () => {
-      modes.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-      state.view = button.dataset.view;
-      renderRows(false);
-    });
     const themes = document.querySelectorAll('[data-theme]');
     const applyTheme = theme => {
       document.documentElement.dataset.theme = theme;
@@ -1006,6 +1069,8 @@
         );
         if (!valid || new Set(data.map(row => row.id)).size !== data.length) throw new Error();
         if (!confirm(`Replace this page with ${data.length} records?`)) return;
+        clearTimeout(pendingLoad);
+        state.loading = false;
         rows = data;
         renderRows(true, true);
         $('#feedback').textContent = `Loaded ${rows.length} records.`;
@@ -1015,6 +1080,11 @@
     };
     renderHeader();
     renderRows();
+    const pendingLoad = setTimeout(() => {
+      rows = sampleRows();
+      state.loading = false;
+      renderRows(true, true);
+    }, 2000);
   </script>
 </body>
 </html>
